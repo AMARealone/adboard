@@ -3,8 +3,8 @@ import { usePref } from '../prefs'
 import { correspond } from '../filtre'
 import { useCrm } from '../store'
 import { N } from '../domain/notes'
-import { appelProgrammeTs, estInstagram, numeroWa } from '../domain/rules'
-import { lienPitch, pitchMessage } from '../domain/messages'
+import { appelProgrammeTs, estInstagram, numeroWa, numeroSaisi } from '../domain/rules'
+import { lienPitch, pitchMessage, pasPatronMessage, introMessages } from '../domain/messages'
 import { Chip, Empty, Pills, Stat } from '../ui'
 import { BtnNotes, BtnSupprimer, BtnCopierInfos, ModalDateAppel } from './common'
 
@@ -12,7 +12,7 @@ const CHECKS = [{ k: 'a_repondu', l: 'A répondu' }, { k: 'interesse', l: 'Inté
 const jour = (iso) => (iso ? new Date(iso).toLocaleDateString('fr-FR') : '—')
 
 function SuiviCard({ p }) {
-  const { A, cfg, ouvrirFiche } = useCrm(), n = N(p), [busy, setBusy] = useState(false), [dateAppel, setDateAppel] = useState(false)
+  const { A, cfg, ouvrirFiche } = useCrm(), n = N(p), [busy, setBusy] = useState(false), [dateAppel, setDateAppel] = useState(false), [numPatron, setNumPatron] = useState(''), [menuIntro, setMenuIntro] = useState(false)
   const insta = estInstagram(p)
   const pitch = async () => {
     setBusy(true)
@@ -24,19 +24,50 @@ function SuiviCard({ p }) {
       else { if (tab) tab.close(); if (!(await A.ouvrirCanal(p, msg))) return }
     } finally { setBusy(false) }
   }
+  // Qui a répondu au premier message : « patron » → pitch ; « autre » → on demande à être mis en contact avec le patron.
+  // Une réponse déjà suivie d'un pitch (avant ce réglage) compte comme « patron ».
+  const rep = n.repondeur || (n.pitch_envoye ? 'patron' : '')
+  const envoyerPitch = async () => { if (!n.repondeur) A.repondeur(p.id, 'patron'); await pitch() }
+  const demanderPatron = () => { if (n.repondeur !== 'autre') A.repondeur(p.id, 'autre'); A.ouvrirCanal(p, pasPatronMessage(p, cfg)) }
+  const enregistrerPatron = async () => { if (await A.numeroPatron(p.id, numPatron)) setNumPatron('') }
   const prog = appelProgrammeTs(n)
   return (
     <div className="cx-row" style={n.pas_interesse ? { opacity: 0.65 } : null}>
       <div className="cx-main">
-        <div className="cx-line"><button className="cx-name" onClick={() => ouvrirFiche(p.id)}>{p.nom_marque || '—'}</button>{p.pays && <Chip c="mu">{p.pays}</Chip>}{n.pas_interesse && <Chip c="red">Pas intéressé</Chip>}{insta && <Chip c="mu">Instagram</Chip>}</div>
-        <div className="cx-when">{p.produit || '—'} · contacté le {jour(p.date_contact)}</div>
+        <div className="cx-line"><button className="cx-name" onClick={() => ouvrirFiche(p.id)}>{p.nom_marque || '—'}</button>{p.pays && <Chip c="mu">{p.pays}</Chip>}{n.pas_interesse && <Chip c="red">Pas intéressé</Chip>}{insta && <Chip c="mu">Instagram</Chip>}{rep === 'autre' && <Chip c="wa">Pas le patron</Chip>}{n.patron_a_contacter ? <Chip c="ok">Patron à contacter</Chip> : n.patron_numero ? <Chip c="ok">Numéro du patron</Chip> : null}</div>
+        <div className="cx-when">{p.produit || '—'} · {n.patron_a_contacter ? 'patron pas encore contacté' : 'contacté le ' + jour(p.date_contact)}</div>
         <div className="cx-checks">{CHECKS.map((c) => <button key={c.k} className={'cx-chk' + (p[c.k] ? ' on' : '')} onClick={() => A.setCheck(p.id, c.k, !p[c.k])} aria-pressed={!!p[c.k]}><i>{p[c.k] ? '✓' : ''}</i>{c.l}</button>)}</div>
-        {p.a_repondu && (numeroWa(p) || p.lien_instagram) && <div className="cx-sub2">
-          <b>Réponse · pitch</b>
-          <div className="cx-line"><button className="cx-btn sm primary" disabled={busy} onClick={pitch}>{busy ? 'Préparation…' : insta ? 'Envoyer le pitch (Instagram)' : 'Envoyer le pitch (WhatsApp)'}</button>
-            <label className="cx-lbl"><input type="checkbox" checked={!!n.pitch_envoye} onChange={(e) => A.pitchEnvoye(p.id, e.target.checked)} />Pitch envoyé{n.pitch_envoye_at ? ' · ' + jour(n.pitch_envoye_at) : ''}</label>
-            {((n.pitch_envoye && !p.interesse) || n.pas_interesse) && <label className="cx-lbl red"><input type="checkbox" checked={!!n.pas_interesse} onChange={(e) => A.pasInteresse(p.id, e.target.checked)} />Pas intéressé</label>}</div>
+        {n.patron_a_contacter && <div className="cx-sub2 wa">
+          <b>Patron à contacter · +{numeroWa(p)}</b>
+          <div className="cx-line"><button className="cx-btn sm primary" onClick={() => setMenuIntro(!menuIntro)} aria-expanded={menuIntro}>Contacter le patron (WhatsApp) ▾</button>
+            <button className="cx-btn sm ok" onClick={() => A.patronContacte(p.id)} title="À cliquer une fois le message envoyé : le suivi repart d'aujourd'hui">Contacté</button></div>
+          {menuIntro && <div className="cx-menu">{introMessages(p, cfg).map((m) => <button key={m.label} className="cx-btn sm" onClick={() => { A.canal(p.id, 'whatsapp'); window.open('https://wa.me/' + numeroWa(p) + '?text=' + encodeURIComponent(m.texte), '_blank'); setMenuIntro(false) }}>{m.label}</button>)}</div>}
         </div>}
+        {n.patron_numero && <div className="cx-when">✓ Numéro du patron : +{n.patron_numero}{n.numero_sav ? ' · ancien numéro (service client) gardé en secours : +' + n.numero_sav : ''} {n.lien_wa_sav && <button className="cx-btn ghost sm" onClick={() => A.numeroSavRetabli(p.id)}>Revenir au numéro du service client</button>}</div>}
+        {p.a_repondu && (numeroWa(p) || p.lien_instagram) && (!rep
+          ? <div className="cx-sub2">
+            <b>Qui a répondu ?</b>
+            <div className="cx-line">
+              <button className="cx-btn sm primary" disabled={busy} onClick={envoyerPitch}>{busy ? 'Préparation…' : "C'est le patron · envoyer le pitch"}</button>
+              <button className="cx-btn sm" onClick={demanderPatron}>Pas le patron · demander le patron</button>
+            </div>
+          </div>
+          : rep === 'patron'
+            ? <div className="cx-sub2">
+              <b>Réponse du patron · pitch</b>
+              <div className="cx-line"><button className="cx-btn sm primary" disabled={busy} onClick={pitch}>{busy ? 'Préparation…' : insta ? 'Envoyer le pitch (Instagram)' : 'Envoyer le pitch (WhatsApp)'}</button>
+                <label className="cx-lbl"><input type="checkbox" checked={!!n.pitch_envoye} onChange={(e) => A.pitchEnvoye(p.id, e.target.checked)} />Pitch envoyé{n.pitch_envoye_at ? ' · ' + jour(n.pitch_envoye_at) : ''}</label>
+                {((n.pitch_envoye && !p.interesse) || n.pas_interesse) && <label className="cx-lbl red"><input type="checkbox" checked={!!n.pas_interesse} onChange={(e) => A.pasInteresse(p.id, e.target.checked)} />Pas intéressé</label>}
+                {!n.pitch_envoye && <button className="cx-btn ghost sm" onClick={() => A.repondeur(p.id, 'autre')}>Finalement pas le patron</button>}</div>
+            </div>
+            : <div className="cx-sub2">
+              <b>Réponse d'une autre personne · demander le patron</b>
+              <div className="cx-line"><button className="cx-btn sm primary" onClick={() => A.ouvrirCanal(p, pasPatronMessage(p, cfg))}>{insta ? 'Demander le patron (Instagram)' : 'Demander le patron (WhatsApp)'}</button>
+                <label className="cx-lbl"><input type="checkbox" checked={!!n.patron_demande} onChange={(e) => A.patronDemande(p.id, e.target.checked)} />Demande envoyée{n.patron_demande_at ? ' · ' + jour(n.patron_demande_at) : ''}</label>
+                <button className="cx-btn ghost sm" onClick={() => A.repondeur(p.id, 'patron')}>C'est finalement le patron</button></div>
+              <div className="cx-line"><input className="cx-sel" type="tel" inputMode="tel" style={{ minWidth: 230 }} placeholder="Numéro du patron (facultatif) : +221 77 123 45 67" value={numPatron} onChange={(e) => setNumPatron(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') enregistrerPatron() }} aria-label="Numéro du patron" />
+                <button className="cx-btn sm ok" disabled={!numeroSaisi(numPatron)} onClick={enregistrerPatron} title="Remplace le numéro du prospect partout ; l'ancien numéro est gardé en secours">Enregistrer le numéro du patron</button></div>
+            </div>)}
         {p.interesse && <div className="cx-sub2 wa"><b>Intéressé · appel</b>
           <label className="cx-lbl"><input type="checkbox" checked={!!n.appel_reserve} onChange={(e) => (e.target.checked ? setDateAppel(true) : A.annulerAppel(p.id))} />A réservé un call</label>
           {n.appel_reserve && prog !== null && <div className="cx-when">📅 Appel programmé le {new Date(prog).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>}
@@ -57,7 +88,9 @@ const FILTRES = {
   tous: () => true,
   sans: (p) => !p.a_repondu && !N(p).pas_interesse,
   repondu: (p) => !!p.a_repondu,
-  pitch: (p) => !!p.a_repondu && !N(p).pitch_envoye && !N(p).pas_interesse,
+  pitch: (p) => !!p.a_repondu && !N(p).pitch_envoye && !N(p).pas_interesse && N(p).repondeur !== 'autre',
+  patron_a: (p) => !!N(p).patron_a_contacter,
+  autre: (p) => !!p.a_repondu && N(p).repondeur === 'autre' && !N(p).pas_interesse,
   pitchok: (p) => !!N(p).pitch_envoye && !N(p).pas_interesse,
   interesse: (p) => !!p.interesse,
   call: (p) => !!N(p).appel_reserve,
@@ -83,12 +116,13 @@ export default function Suivi() {
       <Stat l="En suivi" v={c} />
       <Stat l="Ont répondu" v={cnt.repondu}><em>{pc(cnt.repondu)}</em></Stat>
       <Stat l="Pitch à envoyer" v={cnt.pitch} t="hot" onClick={() => setF('pitch')}><em>réponse sans pitch</em></Stat>
+      <Stat l="Pas le patron" v={cnt.autre} t="hot" onClick={() => setF('autre')}><em>demander le patron</em></Stat>
       <Stat l="Intéressés" v={cnt.interesse}><em>{pc(cnt.interesse)}</em></Stat>
       <Stat l="Call réservé" v={cnt.call} t="acc" onClick={() => setF('call')} />
     </div>
     <div className="cx-tools">
       <input className="cx-search" type="search" placeholder="Rechercher marque, produit, numéro…" value={q} onChange={(e) => { setQ(e.target.value); setMax(50) }} />
-      <Pills value={f} onChange={(v) => { setF(v); setMax(50) }} options={[['tous', 'Tous', cnt.tous], ['sans', 'Sans réponse', cnt.sans], ['repondu', 'Ont répondu', cnt.repondu], ['pitch', 'Pitch à envoyer', cnt.pitch, 'hot'], ['pitchok', 'Pitch envoyé', cnt.pitchok], ['interesse', 'Intéressés', cnt.interesse], ['call', 'Call réservé', cnt.call], ['perdu', 'Pas intéressés', cnt.perdu]]} />
+      <Pills value={f} onChange={(v) => { setF(v); setMax(50) }} options={[['tous', 'Tous', cnt.tous], ['sans', 'Sans réponse', cnt.sans], ['repondu', 'Ont répondu', cnt.repondu], ['pitch', 'Pitch à envoyer', cnt.pitch, 'hot'], ['autre', 'Pas le patron', cnt.autre], ['patron_a', 'Patron à contacter', cnt.patron_a, 'hot'], ['pitchok', 'Pitch envoyé', cnt.pitchok], ['interesse', 'Intéressés', cnt.interesse], ['call', 'Call réservé', cnt.call], ['perdu', 'Pas intéressés', cnt.perdu]]} />
       <div className="cx-bar2">
         {listePays.length > 1 && <select value={pays} onChange={(e) => setPays(e.target.value)} aria-label="Pays" className="cx-sel"><option value="">Tous les pays</option>{listePays.map(([x, k]) => <option key={x} value={x}>{x} ({k})</option>)}</select>}
         <select value={tri} onChange={(e) => setTri(e.target.value)} aria-label="Trier" className="cx-sel">{Object.entries(TRIS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>

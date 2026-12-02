@@ -15,7 +15,7 @@ function botteDeFoin(p) {
   const k = (p.nom_marque || '') + '|' + (p.notes || '').length + '|' + (p.statut || '')
   const c = cache.get(p)
   if (c && c.k === k) return c
-  const t = norm([p.nom_marque, p.produit, p.pays, p.email, p.lien_wa, p.lien_instagram, p.page_facebook, n.form_nom, n.form_objectif, n.closing_prenom, n.closing_mots, n.note_texte].filter(Boolean).join(' '))
+  const t = norm([p.nom_marque, p.produit, p.pays, p.email, p.lien_wa, p.lien_instagram, p.page_facebook, n.form_nom, n.form_objectif, n.closing_prenom, n.closing_mots, n.note_texte, n.numero_sav].filter(Boolean).join(' '))
   const o = { k, t, d: chiffres(p.lien_wa) }
   cache.set(p, o)
   return o

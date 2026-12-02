@@ -41,6 +41,7 @@ export default function Fiche() {
       <div className="cx-grid2">
         <div><h4>Contact</h4>
           {p.lien_wa && <a className="cx-lnk" href={p.lien_wa} target="_blank" rel="noreferrer">WhatsApp : {p.lien_wa.replace('https://wa.me/', '')}</a>}
+          {n.numero_sav && <div className="cx-dim">Numéro du patron enregistré · service client (secours) : +{n.numero_sav}</div>}
           {p.lien_instagram && <a className="cx-lnk" href={p.lien_instagram} target="_blank" rel="noreferrer">Instagram</a>}
           {(n.form_nom || n.form_boutique) && <div className="cx-dim">{n.form_nom} {n.form_boutique && <a className="cx-lnk" href={n.form_boutique} target="_blank" rel="noreferrer">boutique</a>}</div>}
           {n.form_objectif && <div className="cx-dim">🎯 {n.form_objectif}{n.form_budget ? ' · 💰 ' + n.form_budget : ''}</div>}

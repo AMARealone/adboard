@@ -141,9 +141,18 @@ export function pitchMessage(p, cfg, lien) {
 }
 
 // ── Premiers messages (accroches) : une version par modèle enregistré
+// INTROS_V : version des accroches. Une configuration enregistrée avec une version plus ancienne (ou sans version) est ignorée : les nouvelles accroches s'appliquent.
+// Quand une accroche est modifiée dans Templates, la version est enregistrée avec elle.
+export const INTROS_V = 2
+export const introsActifs = (cfg) => (cfg && Array.isArray(cfg.tpl_intros) && cfg.tpl_intros.length && Number(cfg.tpl_intros_v) >= INTROS_V ? cfg.tpl_intros : D.DEFAULT_INTROS)
 export function introMessages(p, cfg) {
-  const t = cfg && Array.isArray(cfg.tpl_intros) && cfg.tpl_intros.length ? cfg.tpl_intros : D.DEFAULT_INTROS
+  const t = introsActifs(cfg)
   return t.map((tpl, i) => ({ label: 'V' + (i + 1), texte: tpl.replace(/\[Marque\]/g, p.nom_marque || '').replace(/\[Produit\]/g, p.produit || '').replace(/\[Pays\]/g, p.pays || '') }))
+}
+// Message quand la personne qui répond n'est pas le patron (réglable dans Templates › Premiers messages)
+export function pasPatronMessage(p, cfg) {
+  const tpl = cfg && typeof cfg.tpl_pas_patron === 'string' && cfg.tpl_pas_patron.trim() ? cfg.tpl_pas_patron : D.DEFAULT_PAS_PATRON
+  return tpl.replace(/\[Marque\]/gi, p.nom_marque || '').replace(/\[Produit\]/gi, (p.produit || '').trim() || 'votre produit')
 }
 
 // ── Acheteurs : un message par étape du parcours (PARCOURS), modifiable dans Templates › Acheteurs.

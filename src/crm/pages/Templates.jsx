@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useCrm } from '../store'
 import * as D from '../domain/defaults'
-import { relanceTemplates, acheteurTemplates } from '../domain/messages'
+import { relanceTemplates, acheteurTemplates, introsActifs, INTROS_V } from '../domain/messages'
 import { PARCOURS } from '../domain/acheteurs'
 import { Chip, Icon, Seg, confirmDlg, toast } from '../ui'
 import { usePref } from '../prefs'
@@ -36,7 +36,7 @@ export default function Templates() {
   const onglet = ong === 'closing' || ong === 'ecrit' ? 'relances' : ong   // onglets retirés le 27/11/2026
   const sauve = async (changes, ok) => { if (await saveCfg(changes)) toast(ok || 'Enregistré ✓') }
   const relances = relanceTemplates(cfg)
-  const intros = Array.isArray(cfg.tpl_intros) && cfg.tpl_intros.length ? cfg.tpl_intros : D.DEFAULT_INTROS
+  const intros = introsActifs(cfg)
   const acheteurs = acheteurTemplates(cfg)
   const pd = { ...D.PITCH_DATA_DEFAUT, ...(cfg.pitch_data || {}) }
   const rech = q.trim().toLowerCase(), vu = (...t) => !rech || t.join(' ').toLowerCase().includes(rech)
@@ -49,8 +49,9 @@ export default function Templates() {
     {onglet === 'relances' && D.RELANCE_LABELS.map((l, i) => vu(l, relances[i]) && <Editeur key={i} titre={'J+' + D.RELANCE_JOURS[i] + ' · ' + l} aide={VARS_RELANCE + (i === 0 ? ' Peut contenir [ads] [jours] [bonne_nouvelle] [mauvaise_nouvelle] [mauvaise_nouvelle_en_2_mots] [solution] (audit des ads).' : i === 1 ? ' Peut contenir [cas_histoire] [cas_solution] [cas_resultat] [cas_slug] (étude de cas choisie d\'après le cas du J+3).' : '')} valeur={relances[i] || ''} defaut={D.DEFAULT_RELANCES[i]} onSave={(v) => { const t = [...relances]; t[i] = v; return sauve({ tpl_relances: t }) }} />)}
     {onglet === 'acheteurs' && PARCOURS.map((e, i) => vu(e.label, acheteurs[i]) && <Editeur key={e.cle} titre={'J+' + e.jour + ' · ' + e.label} aide={VARS_ACHETEUR + ' ' + e.aide} valeur={acheteurs[i] || ''} defaut={D.DEFAULT_ACHETEUR[i]} ouvertDefaut={!rech && i === 0} onSave={(v) => { const t = [...acheteurs]; t[i] = v; return sauve({ tpl_acheteur: t }) }} />)}
     {onglet === 'intros' && <>
-      {intros.map((t, i) => vu(t) && <Editeur key={i} titre={'Accroche ' + (i + 1)} valeur={t} defaut={D.DEFAULT_INTROS[i] || ''} rows={5} onSave={(v) => { const n = [...intros]; n[i] = v; return sauve({ tpl_intros: n }) }} />)}
-      <button className="cx-btn sm" onClick={() => sauve({ tpl_intros: [...intros, 'Bonjour *[Marque]*,\n'] }, 'Accroche ajoutée')}>+ Ajouter une accroche</button>
+      {intros.map((t, i) => vu(t) && <Editeur key={i} titre={'Accroche ' + (i + 1)} valeur={t} defaut={D.DEFAULT_INTROS[i] || ''} rows={5} onSave={(v) => { const n = [...intros]; n[i] = v; return sauve({ tpl_intros: n, tpl_intros_v: INTROS_V }) }} />)}
+      <button className="cx-btn sm" onClick={() => sauve({ tpl_intros: [...intros, 'Bonjour *[Marque]*,\n'], tpl_intros_v: INTROS_V }, 'Accroche ajoutée')}>+ Ajouter une accroche</button>
+      {vu('pas le patron propriétaire mis en contact') && <Editeur titre="Si ce n'est pas le patron qui répond" aide="Envoyé depuis Suivi, bouton « Pas le patron ». Variables : [Marque] [Produit]. Il demande d'être mis en contact avec le propriétaire." rows={6} valeur={(typeof cfg.tpl_pas_patron === 'string' && cfg.tpl_pas_patron.trim()) ? cfg.tpl_pas_patron : D.DEFAULT_PAS_PATRON} defaut={D.DEFAULT_PAS_PATRON} onSave={(v) => sauve({ tpl_pas_patron: v })} />}
     </>}
     {onglet === 'pitch' && <>
       <Editeur titre="Pitch (message après réponse)" aide="Variables : [Marque]. Le site d'Adstack dans le message est remplacé par un lien suivi (campagne « pitch »)." rows={14} valeur={cfg.tpl_pitch || D.DEFAULT_PITCH} defaut={D.DEFAULT_PITCH} onSave={(v) => sauve({ tpl_pitch: v })} />

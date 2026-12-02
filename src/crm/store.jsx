@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { fetchProspects, fetchConfig, mergeNotes, mergeConfig, shorten, supprimerProspect } from './api'
 import { N } from './domain/notes'
 import { toast, confirmDlg } from './ui'
-import { estInstagram, numeroWa } from './domain/rules'
+import { estInstagram, numeroWa, numeroSaisi } from './domain/rules'
 
 const Ctx = createContext(null)
 export const useCrm = () => useContext(Ctx)
@@ -99,6 +99,45 @@ export function CrmProvider({ children }) {
     // — Suivi
     setCheck: (id, champ, val) => mutate(id, { body: { [champ]: val }, notes: champ === 'interesse' && val ? { pas_interesse: undefined, pas_interesse_at: undefined } : {} }),
     pitchEnvoye: (id, val) => { const p = ref.current.find((x) => x.id === id), n = N(p); return mutate(id, { notes: val ? { pitch_envoye: true, pitch_envoye_at: n.pitch_envoye_at || now() } : { pitch_envoye: false } }) },
+    // Qui a répondu au premier message : le patron (→ pitch) ou une autre personne (→ on demande à être mis en contact avec le patron).
+    repondeur: (id, qui) => mutate(id, { notes: qui ? { repondeur: qui, repondeur_at: now() } : { repondeur: undefined, repondeur_at: undefined } }),
+    patronDemande: (id, val) => { const p = ref.current.find((x) => x.id === id), n = N(p); return mutate(id, { notes: val ? { patron_demande: true, patron_demande_at: n.patron_demande_at || now() } : { patron_demande: undefined, patron_demande_at: undefined } }) },
+    // Numéro du patron reçu : il devient LE numéro du prospect (prospects.lien_wa, lu partout : Suivi, Leads, relances, À contacter, Fiche) et tout le parcours repart de zéro,
+    // comme si ce prospect n'avait jamais été contacté, SANS quitter Suivi (statut inchangé) : la carte propose « Contacter le patron » avec les accroches.
+    // L'ancien numéro (celui du service client) est gardé en secours (numero_sav) avec l'ancien parcours (parcours_sav) : « Revenir au numéro du service client » les rétablit.
+    numeroPatron: async (id, saisie) => {
+      const p = ref.current.find((x) => x.id === id); if (!p) return false
+      const num = numeroSaisi(saisie)
+      if (!num) { toast('Numéro incomplet : écrivez-le avec l\'indicatif du pays, par exemple +221 77 123 45 67'); return false }
+      const n = N(p), actuel = numeroWa(p)
+      if (num === actuel) { toast('C\'est déjà le numéro enregistré pour ce prospect'); return false }
+      const sav = n.numero_sav ? { numero_sav: n.numero_sav, lien_wa_sav: n.lien_wa_sav } : (actuel ? { numero_sav: actuel, lien_wa_sav: p.lien_wa } : {})
+      // Parcours à remettre à zéro (notes) ; on garde de quoi le rétablir. Le premier parcours gardé (service client) n'est jamais écrasé.
+      const cles = ['pitch_envoye', 'pitch_envoye_at', 'demo_envoye', 'demo_envoye_at', 'pas_interesse', 'pas_interesse_at', 'appel_reserve', 'appel_reserve_at', 'appel_via', 'appel_programme_at', 'appel_fait', 'appel_fait_at', 'repondeur', 'repondeur_at', 'patron_demande', 'patron_demande_at', 'patron_contacte_at']
+      ;[3, 10, 21].forEach((j) => cles.push('sent_j' + j, 'sent_j' + j + '_at', 'j' + j + '_envoye', 'j' + j + '_envoye_at'))
+      cles.push('j3_cas')
+      const raz = {}; cles.forEach((k) => { raz[k] = undefined })
+      const ancien = {}; cles.forEach((k) => { if (n[k] !== undefined) ancien[k] = n[k] })
+      const snap = n.parcours_sav ? {} : { parcours_sav: { a_repondu: !!p.a_repondu, interesse: !!p.interesse, lead_qualifie: !!p.lead_qualifie, date_contact: p.date_contact || null, notes: ancien } }
+      const ok = await mutate(id, {
+        body: { lien_wa: 'https://wa.me/' + num, whatsapp_invalide: false, canal_contact: 'whatsapp', dernier_canal_clique: 'whatsapp', a_repondu: false, interesse: false, lead_qualifie: false, date_contact: null },
+        notes: { ...raz, ...sav, ...snap, patron_numero: num, patron_numero_at: now(), patron_a_contacter: true },
+      })
+      if (ok) toast('Numéro du patron enregistré · parcours remis à zéro : contactez-le depuis cette carte' + (actuel ? ' (ancien numéro gardé en secours)' : '')); return ok
+    },
+    // Le patron a été contacté (message envoyé avec une accroche) : le suivi repart d'aujourd'hui.
+    patronContacte: async (id) => { const p = ref.current.find((x) => x.id === id); if (!p) return false; const ok = await mutate(id, { body: { date_contact: now(), canal_contact: 'whatsapp' }, notes: { patron_a_contacter: undefined, patron_contacte_at: now() } }); if (ok) { toast('Patron marqué comme contacté'); } return ok },
+    numeroSavRetabli: async (id) => {
+      const p = ref.current.find((x) => x.id === id), n = N(p); if (!p || !n.lien_wa_sav) return false
+      if (!(await confirmDlg('Revenir au numéro du service client (+' + n.numero_sav + ') pour ' + (p.nom_marque || 'ce prospect') + ' ?\nLe numéro du patron (+' + (n.patron_numero || '') + ') ne sera plus utilisé et l\'ancien suivi est rétabli.', 'Revenir au numéro SAV'))) return false
+      const s0 = n.parcours_sav || {}, raz = {}
+      ;['pitch_envoye', 'pitch_envoye_at', 'demo_envoye', 'demo_envoye_at', 'pas_interesse', 'pas_interesse_at', 'appel_reserve', 'appel_reserve_at', 'appel_via', 'appel_programme_at', 'appel_fait', 'appel_fait_at', 'repondeur', 'repondeur_at', 'patron_demande', 'patron_demande_at', 'patron_contacte_at', 'j3_cas'].forEach((k) => { raz[k] = undefined })
+      ;[3, 10, 21].forEach((j) => ['sent_j' + j, 'sent_j' + j + '_at', 'j' + j + '_envoye', 'j' + j + '_envoye_at'].forEach((k) => { raz[k] = undefined }))
+      return mutate(id, {
+        body: { lien_wa: n.lien_wa_sav, a_repondu: s0.a_repondu !== undefined ? s0.a_repondu : true, interesse: !!s0.interesse, lead_qualifie: !!s0.lead_qualifie, date_contact: s0.date_contact || p.date_contact || null },
+        notes: { ...raz, ...(s0.notes || {}), repondeur: (s0.notes && s0.notes.repondeur) || 'autre', patron_numero: undefined, patron_numero_at: undefined, patron_a_contacter: undefined, numero_sav: undefined, lien_wa_sav: undefined, parcours_sav: undefined },
+      })
+    },
     pasInteresse: async (id, val) => {
       const ok = await mutate(id, { notes: val ? { pas_interesse: true, pas_interesse_at: now(), appel_reserve: undefined, appel_reserve_at: undefined, appel_fait: undefined, appel_fait_at: undefined, appel_via: undefined, appel_programme_at: undefined } : { pas_interesse: undefined, pas_interesse_at: undefined } })
       if (ok) toast(val ? 'Pas intéressé : reste dans le Suivi' : 'Marqueur « pas intéressé » retiré'); return ok

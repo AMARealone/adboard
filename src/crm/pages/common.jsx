@@ -64,7 +64,7 @@ export function infosProspect(p, cfg) {
   const add = (k, v) => { if (v !== undefined && v !== null && String(v).trim() !== '') L.push(k + ' : ' + String(v).trim()) }
   add('Marque', p.nom_marque); add('Produit', p.produit); add('Pays', p.pays)
   add('Contact (formulaire)', n.form_nom); add('Email', p.email || n.form_email)
-  add('WhatsApp', p.lien_wa); add('Instagram', p.lien_instagram)
+  add('WhatsApp', p.lien_wa); add('WhatsApp service client (secours)', n.numero_sav ? '+' + n.numero_sav : ''); add('Instagram', p.lien_instagram)
   L.push('')
   add('Page produit', p.page_produit || p.lien_ads); add('Bibliothèque publicitaire', p.lien_ads); add('Page Facebook', p.page_facebook); add('Image produit', p.image_produit_url)
   const a = p.ads_j10

@@ -11,6 +11,15 @@ export const appelDansListe = (p) => actif(p) && !!N(p).appel_reserve
 export const appelAffiche = (p) => appelDansListe(p) && !estAcheteur(p)
 export const horsLeads = (p) => appelDansListe(p)
 export const estInstagram = (p) => (p.canal_contact ? p.canal_contact === 'instagram' : !!p.lien_instagram)
+// Numéro saisi à la main (ex. « +221 77 123 45 67 », « 00221771234567 ») → chiffres avec indicatif, ou '' s'il est incomplet.
+// Sans « + » ni « 00 » devant, il faut au moins 11 chiffres (indicatif compris) : un numéro local seul est refusé, on ne devine pas le pays.
+export const numeroSaisi = (txt) => {
+  const brut = String(txt || '').trim(); if (!brut) return ''
+  const ch = brut.replace(/\D/g, ''), intl = /^\s*(\+|00)/.test(brut)
+  const n = /^\s*00/.test(brut) ? ch.slice(2) : ch
+  if (!(intl || n.length >= 11) || n.length < 9 || n.length > 15) return ''
+  return n
+}
 export const numeroWa = (p) => (p.lien_wa || '').replace('https://wa.me/', '').split('?')[0].replace(/\D/g, '')
 
 const ts = (v) => { const t = Date.parse(v || ''); return isNaN(t) ? null : t }

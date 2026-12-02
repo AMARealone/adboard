@@ -16,7 +16,7 @@ export default function Aujourdhui() {
   const t = aFaire(prospects, cfg)
   const total = t.appels.length + t.noshow.length + t.relances.length + t.acheteurs.length
   const aContacter = prospects.filter((p) => p.statut === 'a_contacter').length
-  const pitchs = prospects.filter((p) => { const n = N(p); return p.statut === 'en_suivi' && p.a_repondu && !n.pitch_envoye && !n.pas_interesse }).length
+  const pitchs = prospects.filter((p) => { const n = N(p); return p.statut === 'en_suivi' && p.a_repondu && !n.pitch_envoye && !n.pas_interesse && n.repondeur !== 'autre' }).length
   const serie = useMemo(() => {
     const m = {}; prospects.forEach((p) => { if (p.date_contact) { const k = jourLocal(p.date_contact); m[k] = (m[k] || 0) + 1 } })
     const out = []; for (let k = 13; k >= 0; k--) { const d = new Date(Date.now() - k * 86400000), j = jourLocal(d); out.push({ l: d.getDate() + '/' + (d.getMonth() + 1), v: m[j] || 0, hl: k === 0 }) }
