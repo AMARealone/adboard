@@ -15,20 +15,19 @@ export function leadsAds(prospects) {
   })
 }
 export const texteAds = (v) => (v.cas === 0 ? '✅ 0 ad active · cas 0' : v.cas ? '✅ ' + v.ads + ' ads · ' + v.jours + ' j · cas ' + v.cas : v.maj ? '○ ' + v.raison : '⏳ à mettre à jour')
-// Un seul prospect : le script du PC ne relit que lui (adstack-maj://id=…)
+// Le serveur du prospecteur relit les ads des leads J+3 toutes les 30 min (v173b) : plus de script sur le PC
 export function BoutonMajAdsProspect({ p }) {
   const { cfg, reload } = useCrm(), [ouvert, setOuvert] = useState(false), [ch, setCh] = useState(false), v = pitchVariante(p, cfg)
   return (<>
     <button className="cx-btn sm" onClick={() => setOuvert(true)}>📊 Mettre à jour ses ads{v.maj ? ' ✓' : ''}</button>
     {ouvert && <Modal title={'Ads de ' + (p.nom_marque || '')} onClose={() => setOuvert(false)}>
-      <p className="cx-sub">Le script de votre PC relit la bibliothèque publicitaire de ce prospect (nombre d'ads + durée). Le cas, l'audit du bloc 1 et la faille du bloc 2 s'en déduisent tout seuls.</p>
+      <p className="cx-sub">Le serveur relit tout seul la bibliothèque publicitaire de ce lead (nombre d'ads + durée) à partir de 2 jours après son passage en Lead, puis à nouveau si le relevé a plus de 2 jours. Le cas, l'audit du bloc 1 et la faille du bloc 2 s'en déduisent tout seuls.</p>
       <div className="cx-when" style={{ margin: '8px 0' }}>Relevé actuel : {texteAds(v)}{v.age != null && v.maj ? ' · il y a ' + v.age + ' j' : ''}</div>
       <div className="cx-act" style={{ marginTop: 14 }}>
-        <button className="cx-btn primary" onClick={() => { window.location.href = 'adstack-maj://id=' + encodeURIComponent(p.id) }}>▶ Lancer sur mon PC pour lui</button>
         <button className="cx-btn" disabled={ch} onClick={async () => { setCh(true); try { await reload() } catch (_) {} setCh(false) }}>{ch ? '…' : 'Actualiser'}</button>
         <button className="cx-btn ghost" onClick={() => setOuvert(false)}>Fermer</button>
       </div>
-      <p className="cx-note" style={{ marginTop: 10 }}>Quand le script a fini, cliquez sur « Actualiser » : le relevé s'affiche ici.</p>
+      <p className="cx-note" style={{ marginTop: 10 }}>Le serveur passe toutes les 30 min (suivi dans « Prospection auto », lignes 📊 Ads J+3). Cliquez sur « Actualiser » pour voir le dernier relevé.</p>
     </Modal>}
   </>)
 }
@@ -44,18 +43,17 @@ export function MajAds({ onClose }) {
   const { prospects, cfg, reload } = useCrm(), l = leadsAds(prospects), [ch, setCh] = useState(false)
   return (
     <Modal title="Mettre à jour les ads des leads J+3" onClose={onClose}>
-      <p className="cx-sub">Le script de votre PC relit la bibliothèque publicitaire de chaque lead ci-dessous (nombre d'ads + durée) pour que le message J+3 soit vrai au moment de l'envoi. Un relevé est valable quelques jours.</p>
+      <p className="cx-sub">Le serveur relit tout seul, toutes les 30 min, la bibliothèque publicitaire de chaque lead ci-dessous (nombre d'ads + durée) pour que le message J+3 soit vrai au moment de l'envoi. Plus rien à lancer sur votre PC.</p>
       {l.length ? l.map((p) => { const v = pitchVariante(p, cfg); return (
         <div key={p.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '7px 0', borderBottom: '1px solid var(--line, #2a2f3a)', fontSize: 13 }}>
           <span><b>{p.nom_marque || '—'}</b> <span className="cx-note">{N(p).ecrit_etat === 'actif' ? '· closing par écrit' : '· lead depuis ' + jDepuisLead(p) + ' j'}</span></span>
           <span style={{ textAlign: 'right', color: v.cas != null ? '#32ff7e' : v.maj ? undefined : '#ffb547' }}>{texteAds(v)}</span>
         </div>) }) : <div className="cx-empty"><b>Aucun lead à J+3 pour le moment</b></div>}
       <div className="cx-act" style={{ marginTop: 14 }}>
-        <button className="cx-btn primary" onClick={() => { window.location.href = 'adstack-maj://j3' }}>▶ Lancer sur mon PC</button>
         <button className="cx-btn" disabled={ch} onClick={async () => { setCh(true); try { await reload() } catch (_) {} setCh(false) }}>{ch ? '…' : 'Actualiser la liste'}</button>
         <button className="cx-btn ghost" onClick={onClose}>Fermer</button>
       </div>
-      <p className="cx-note" style={{ marginTop: 10 }}>« Lancer sur mon PC » ouvre le script s'il a été installé (une seule fois, voir installer_maj_j3.ps1). Sinon, double-cliquez sur MAJ_J3 sur votre PC, puis « Actualiser la liste ».</p>
+      <p className="cx-note" style={{ marginTop: 10 }}>Jusqu'à 12 leads par passage, les plus proches de J+3 d'abord. Le suivi est dans « Prospection auto » (lignes 📊 Ads J+3). Un lead sans lien vers sa bibliothèque de pubs ne peut pas être relu.</p>
     </Modal>
   )
 }
