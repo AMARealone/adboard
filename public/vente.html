@@ -493,6 +493,7 @@ a[href*="systeme.io"]{display:none!important;opacity:0!important;pointer-events:
 @media(prefers-reduced-motion:reduce){.hero-tag-1,.hero-tag-2,.hero-tag-3{animation:none!important;opacity:1}}
 </style>
 <div class="adstack-hero-v2">
+  <div class="h3d" id="hero3d" aria-hidden="true"></div>
   <div class="hero-body">
     <div class="hero-tags-row"><div class="hero-social"><span class="hs-dot" aria-hidden="true"></span><span class="hs-txt">Agence de performance créative pour marques e-commerce <b>sérieuses</b></span></div></div>
     <h1 class="hero-headline hl-x"><span class="hl-sr">Le système créatif qui rapporte 2x, 5x ou 10x plus, pendant que vous gérez le reste</span><span class="hl-vis" aria-hidden="true">Le <em>système créatif</em> qui rapporte <span class="hl-pill"><span class="hl-opt">2x</span><span class="hl-opt">5x</span><span class="hl-opt on">10x</span></span> plus, pendant que vous gérez le reste</span></h1>
@@ -898,6 +899,12 @@ a[href*="systeme.io"]{display:none!important;opacity:0!important;pointer-events:
  <div class="mx-wrap">
   <h2 class="cvr-title">Les publicités qui vendent naissent <em>d’un système.</em></h2>
   <p class="cvr-sub">Nous ne vous livrons pas une publicité au hasard : nous mettons en place un système créatif complet sur votre marque. Nous étudions votre marché, trouvons les angles qui font acheter, produisons vos vidéos et vos images, puis améliorons chaque production avec vos résultats.</p>
+
+  <div class="s3d" id="s3d" hidden>
+   <div class="s3d-scene" id="s3dScene" aria-hidden="true"></div>
+   <div class="s3d-leg" aria-live="polite"><b id="s3dK"></b><span id="s3dT"></span></div>
+   <div class="s3d-nav" id="s3dNav"></div>
+  </div>
 
   <div class="mx-map">
    <svg class="mx-wires" viewBox="0 0 1040 520" aria-hidden="true">
@@ -3177,5 +3184,60 @@ $('bk-go').onclick=envoyer;
 })();
 </script>
 
+
+<style>
+/* ── 3D (adstack3d.js) : en-tête, système en 4 étapes, relief AdBoard ── */
+.h3d{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.6s ease;-webkit-mask-image:radial-gradient(ellipse 60% 72% at 50% 46%,transparent 50%,#000 88%);mask-image:radial-gradient(ellipse 60% 72% at 50% 46%,transparent 50%,#000 88%)}
+@media(max-width:760px){.h3d{-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 30%,transparent 62%,#000 100%);mask-image:linear-gradient(180deg,#000 0,transparent 30%,transparent 62%,#000 100%)}}
+.h3d.on{opacity:1}
+.adstack-hero-v2 .hero-body{position:relative}
+.s3d{position:relative;max-width:1100px;margin:38px auto 0}
+.s3d[hidden]{display:none}
+.s3d-scene{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:radial-gradient(70% 60% at 22% 0%,rgba(11,92,255,.26),transparent 70%),radial-gradient(50% 45% at 92% 12%,rgba(31,182,255,.13),transparent 70%),#070A12;box-shadow:0 40px 110px rgba(0,0,0,.55)}
+.s3d-leg{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin:22px auto 0;max-width:720px;min-height:78px;transition:opacity .3s}
+.s3d-leg.out{opacity:0}
+.s3d-leg b{font-size:12.5px;font-weight:800;letter-spacing:.14em;color:#1FB6FF;text-transform:uppercase}
+.s3d-leg span{font-size:18px;line-height:1.45;color:#E6E9F0;font-weight:600;text-wrap:balance}
+.s3d-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.s3d-nav button{font:inherit;font-size:13.5px;font-weight:700;color:#C3C9D6;background:rgba(18,23,34,.9);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:9px 16px;min-height:42px;cursor:pointer;transition:border-color .2s,color .2s}
+.s3d-nav button:hover{border-color:#1FB6FF;color:#fff}
+.s3d-nav button.on{color:#04121c;background:linear-gradient(135deg,#1FB6FF,#2EF2E8);border-color:transparent}
+.mx-section.s3d-ok .mx-map{display:none}
+@media(max-width:760px){.s3d{margin-top:26px}.s3d-scene{aspect-ratio:4/5;border-radius:16px}.s3d-leg span{font-size:16px}.s3d-leg{min-height:96px}.s3d-nav button{padding:8px 13px;font-size:13px}}
+@media(min-width:900px){.abx-stage.r3d .abx-win,.abx-stage.r3d .abx-card,.abx-stage.r3d .abx-pill{will-change:transform;backface-visibility:hidden}}
+</style>
+
+<script src="/assets/3d/adstack3d.js?v=1" defer></script>
+<script>
+/* 3D : chargée après la page, seulement si l'appareil suit. Sans WebGL, tout reste comme avant. */
+window.addEventListener('load',function(){setTimeout(function(){
+ var A=window.AdStack3D;if(!A)return;
+ var co=navigator.connection||{},faible=!!co.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2);
+ // relief de la maquette AdBoard (CSS, ordinateur seulement)
+ try{var st=document.querySelector('.abx-stage');if(st&&innerWidth>=900&&matchMedia('(hover:hover)').matches){st.classList.add('r3d');
+  A.relief(st,{couches:[{el:st.querySelector('.abx-win'),z:0,rx:3,ry:-4,tilt:2.2,monte:26},{el:st.querySelector('.abx-prod'),z:70,ry:6,tilt:3.5,monte:44},{el:st.querySelector('.abx-suivi'),z:120,ry:-8,tilt:4,monte:60},{el:st.querySelector('.abx-pill'),z:150,base:'rotate(8deg)',tilt:5,monte:30}]})}}catch(e){}
+ if(faible||!A.webgl())return;
+ var ETAPES=[null,
+  ['01 · Étude','Vos résultats, les avis de vos clients, votre concurrence et votre client idéal : tout part de là.'],
+  ['02 · Stratégie','On en tire les angles qui font acheter. Pour chaque angle : 1 vidéo et 2 images.'],
+  ['03 · Production','Vos créatives arrivent dans AdBoard, classées par angle, prêtes à publier.'],
+  ['04 · Amélioration','Vos résultats guident la production suivante : on construit sur ce qui a vendu.']];
+ A.pret(function(){
+  var h=document.getElementById('hero3d');
+  if(h){var f=A.flux(h,{});if(f)h.classList.add('on')}
+  var bloc=document.getElementById('s3d'),sec=document.getElementById('pourquoi-ca-marche'),sc=document.getElementById('s3dScene');
+  if(!bloc||!sec||!sc||!window.IntersectionObserver)return;
+  var sys=null,n=1,auto=null,vu=false,nav=document.getElementById('s3dNav'),leg=bloc.querySelector('.s3d-leg'),bts=[];
+  function montre(k){n=k;leg.classList.add('out');setTimeout(function(){document.getElementById('s3dK').textContent=ETAPES[k][0];document.getElementById('s3dT').textContent=ETAPES[k][1];leg.classList.remove('out')},240);
+   bts.forEach(function(b,i){b.classList.toggle('on',i+1===k)});if(sys)sys.aller(k)}
+  function joue(on){clearInterval(auto);auto=on?setInterval(function(){montre(n%4+1)},6500):null}
+  for(var i=1;i<=4;i++)(function(k){var b=document.createElement('button');b.type='button';b.textContent=ETAPES[k][0];b.onclick=function(){joue(false);montre(k)};nav.appendChild(b);bts.push(b)})(i);
+  new IntersectionObserver(function(es){var e=es[0];
+   if(e.isIntersecting&&!sys){bloc.hidden=false;sys=A.systeme(sc,{etape:1});if(!sys){bloc.hidden=true;return}sec.classList.add('s3d-ok');montre(1)}
+   if(sys){var v=e.intersectionRatio>.25;if(v!==vu){vu=v;joue(v)}}
+  },{rootMargin:'500px 0px',threshold:[0,.25,.6]}).observe(sec);
+ });
+},500)});
+</script>
 </body>
 </html>
