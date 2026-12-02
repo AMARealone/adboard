@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SB, SB_KEY, sfetch } from '../api'
 import { toast } from '../ui'
+import { usePref } from '../prefs'
 
 // Prospection auto — le prospecteur tourne sur un serveur loué, 24 h/24. Cette page ne parle qu'à Supabase :
 //  • le bouton change la commande (« actif » / « pause ») que le serveur lit toutes les 5 s ;
@@ -53,6 +54,7 @@ function lireLeads(rows) {
 export default function ProspectionAuto() {
   const [row, setRow] = useState(null), [lignes, setLignes] = useState([]), [leads, setLeads] = useState([]), [err, setErr] = useState(''), [occ, setOcc] = useState('')
   const [filtre, setFiltre] = useState('tout'), [q, setQ] = useState(''), [suivre, setSuivre] = useState(true), [, tic] = useState(0)
+  const [vue, setVue] = usePref('pa_vue', 'leads')   // téléphone : un seul bloc à la fois (Leads, Alertes ou Journal)
   const dernier = useRef(0), vol = useRef(false), actif = useRef(true), logEl = useRef(null), majLeads = useRef(0)
 
   const chargerLeads = useCallback(async () => {
@@ -91,7 +93,7 @@ export default function ProspectionAuto() {
     const re = FILTRES[filtre][1], s = q.trim().toLowerCase()
     return lignes.filter((l) => (!re || re.test(l)) && (!s || l.toLowerCase().includes(s)))
   }, [lignes, filtre, q])
-  useEffect(() => { const e = logEl.current; if (e && suivre) e.scrollTop = e.scrollHeight }, [visibles, suivre])
+  useEffect(() => { const e = logEl.current; if (e && suivre) e.scrollTop = e.scrollHeight }, [visibles, suivre, vue])
 
   const commander = async (cmd) => {
     setOcc(cmd)
@@ -136,7 +138,7 @@ export default function ProspectionAuto() {
   const taux = s.recherches_24h ? (100 * (s.leads_24h || 0)) / s.recherches_24h : null
   const detail = (row && row.etat_detail && !horsLigne && etat !== 'en_cours') ? row.etat_detail : E.d
 
-  return (<div className="pa">
+  return (<div className={'pa pa-v-' + vue}>
     {err && <div className="cx-banner warn">⚠ {err}</div>}
 
     <section className={'pa-hero t-' + E.t}>
@@ -147,6 +149,7 @@ export default function ProspectionAuto() {
           {rech && etat === 'en_cours' ? <><span className="pa-lbl">Recherche en cours</span><b>n° {rech.n}</b><span className="pa-tag">{rech.pays}</span><span className="pa-mot">« {rech.mot} »</span>{rech.h && <span className="pa-h">depuis {rech.h}</span>}</>
             : <span className="pa-lbl">{vu === null ? 'Pas encore de signe de vie du serveur' : 'Dernier signe de vie il y a ' + duree(vu)}</span>}
         </div>
+        <div className="pa-meta">{s.depuis_s ? 'En marche depuis ' + duree(s.depuis_s) : 'Pas encore démarré'}{s.ip ? ' · ' + s.ip : ''}{s.proxy ? ' · proxy ' + s.proxy : ''}{s.rotations ? ' · ' + s.rotations + ' chgt' : ''}</div>
       </div>
       <div className="pa-cmd">
         {veutPause
@@ -159,13 +162,18 @@ export default function ProspectionAuto() {
     <section className="pa-kpis">
       <div><span>Leads · 24 h</span><b className="ok">{s.leads_24h ?? 0}</b><em>{s.leads_1h ?? 0} sur la dernière heure</em></div>
       <div><span>Recherches · 1 h</span><b>{s.recherches_1h ?? 0}</b><em>{s.recherches_24h ?? 0} sur 24 h</em></div>
-      <div><span>Leads pour 100 recherches</span><b>{taux === null ? '—' : taux.toFixed(1).replace('.', ',')}</b><em>sur 24 h</em></div>
+      <div><span>Leads / 100 rech.</span><b>{taux === null ? '—' : taux.toFixed(1).replace('.', ',')}</b><em>sur 24 h</em></div>
       <div><span>En marche depuis</span><b>{s.depuis_s ? duree(s.depuis_s) : '—'}</b><em>{s.leads ?? 0} lead{(s.leads || 0) > 1 ? 's' : ''} · {s.recherches ?? 0} recherches</em></div>
       <div><span>Adresse de sortie</span><b className="pa-ip">{s.ip || '—'}</b><em>{s.proxy ? 'proxy ' + s.proxy : 'sans proxy'}{s.rotations ? ' · ' + s.rotations + ' changement' + (s.rotations > 1 ? 's' : '') : ''}</em></div>
     </section>
 
+    <nav className="pa-mtabs" aria-label="Sections">
+      {[['leads', 'Leads', leads.length], ['alertes', 'Alertes', alertes.length], ['journal', 'Journal', null]].map(([k, l, n]) => (
+        <button key={k} className={vue === k ? 'on' : ''} onClick={() => setVue(k)}>{l}{n ? <em>{n}</em> : null}</button>))}
+    </nav>
+
     <section className="pa-cols">
-      <div className="pa-box">
+      <div className="pa-box pa-s-leads">
         <header><b>Derniers leads</b><span>{leads.length ? leads.length + ' récents' : ''}</span></header>
         {leads.length ? <ul className="pa-leads">{leads.map((d) => (
           <li key={d.id}>
@@ -174,14 +182,14 @@ export default function ProspectionAuto() {
             <div className="pa-l3">via « {d.mot} »{d.site && <> · <a href={d.site} target="_blank" rel="noreferrer">page produit</a></>}{d.page && <> · <a href={d.page} target="_blank" rel="noreferrer">page Facebook</a></>}</div>
           </li>))}</ul> : <p className="pa-vide">Aucun lead dans les 4 derniers jours du journal. Ils apparaîtront ici dès qu'il en trouve.</p>}
       </div>
-      <div className="pa-box">
+      <div className="pa-box pa-s-alertes">
         <header><b>Alertes récentes</b><span>{alertes.length ? '' : 'rien à signaler'}</span></header>
         {alertes.length ? <ul className="pa-alertes">{alertes.map((l, i) => <li key={i} className={classe(l)}><span className="pa-h">{heureDe(l)}</span>{sansHeure(l)}</li>)}</ul>
           : <p className="pa-vide">Pas d'alerte dans les dernières lignes : blocage Facebook, panne de l'API ou changement d'adresse apparaîtraient ici.</p>}
       </div>
     </section>
 
-    <section className="pa-box pa-journal">
+    <section className="pa-box pa-journal pa-s-journal">
       <header>
         <b>Journal en direct</b>
         <div className="pa-seg">{Object.entries(FILTRES).map(([k, [l]]) => <button key={k} className={filtre === k ? 'on' : ''} onClick={() => setFiltre(k)}>{l}</button>)}</div>
@@ -198,5 +206,12 @@ export default function ProspectionAuto() {
         <button className="cx-btn sm primary" disabled={!!occ} onClick={exporter}>{occ === 'export' ? 'Export…' : '⬇ Exporter pour l\'audit'}</button>
       </footer>
     </section>
+
+    <div className={'pa-bar t-' + E.t}>
+      <div className="pa-bar-etat"><i /><span><b>{E.l}</b><small>{enAttenteOrdre ? (veutPause ? 'pause demandée…' : 'reprise demandée…') : vu === null ? '—' : 'vu il y a ' + duree(vu)}</small></span></div>
+      {veutPause
+        ? <button className="pa-go" disabled={!!occ || !row || horsLigne} onClick={() => commander('actif')}><span>▶</span>{occ === 'actif' ? '…' : 'Démarrer'}</button>
+        : <button className="pa-go stop" disabled={!!occ || !row} onClick={() => commander('pause')}><span>⏸</span>{occ === 'pause' ? '…' : 'Pause'}</button>}
+    </div>
   </div>)
 }
