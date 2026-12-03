@@ -371,3 +371,11 @@ body{font-size:13.5px;line-height:1.45}
   .pa-kpis{grid-template-columns:repeat(3,1fr);gap:6px}.pa-kpis>div:nth-child(n+4){display:none}
   .pa-kpis>div{padding:9px 10px}.pa-kpis span{font-size:9.5px;letter-spacing:.03em;line-height:1.25}.pa-kpis b{font-size:20px}.pa-kpis em{display:none}
 }
+
+/* v175 — lancer sur le PC (ordinateur seulement : le lien adstack-pc:// n'existe pas sur le téléphone) */
+.pa-pc{appearance:none;border:1px solid var(--bd2);background:var(--card2);color:var(--tx);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pa-pc:hover{border-color:var(--ac)}
+.pa-pc.conseil{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--card2))}
+.pa-pc:disabled{opacity:.5;cursor:default}
+.pa-pc-conseil{color:var(--wa)!important}
+@media(max-width:820px){.pa-pc,.pa-pc-conseil{display:none}}

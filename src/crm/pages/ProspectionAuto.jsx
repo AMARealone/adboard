@@ -105,6 +105,12 @@ export default function ProspectionAuto() {
     } catch (e) { toast('Erreur : ' + e.message) }
     setOcc('')
   }
+  // v175 : « Sur mon PC » — met le serveur en pause puis ouvre le lanceur du PC (adstack_pc.ps1), qui prend la dernière version et la mémoire du serveur
+  const lancerPC = async () => {
+    if (row && row.commande !== 'pause') await commander('pause')
+    window.location.href = 'adstack-pc://prospecter'
+    toast('💻 Ouverture sur votre PC : le serveur est mis en pause et sa mémoire passe sur le PC')
+  }
   const exporter = async () => {
     setOcc('export')
     try {
@@ -156,6 +162,8 @@ export default function ProspectionAuto() {
           ? <button className="pa-go" disabled={!!occ || !row || horsLigne} onClick={() => commander('actif')}><span>▶</span>{occ === 'actif' ? 'Démarrage…' : 'Démarrer'}</button>
           : <button className="pa-go stop" disabled={!!occ || !row} onClick={() => commander('pause')}><span>⏸</span>{occ === 'pause' ? 'Pause…' : 'Mettre en pause'}</button>}
         <small>{veutPause ? 'Le serveur reste allumé et attend.' : 'Il finit sa recherche puis s\'arrête.'}</small>
+        <button className={'pa-pc' + (horsLigne || etat === 'bloque' ? ' conseil' : '')} disabled={!!occ} onClick={lancerPC} title="Met le serveur en pause et lance la dernière version du prospecteur sur votre PC, avec la mémoire du serveur">💻 Lancer sur mon PC</button>
+        {(horsLigne || etat === 'bloque') && <small className="pa-pc-conseil">Le serveur {horsLigne ? 'ne répond pas' : 'est bloqué'} : lancez-le sur votre PC.</small>}
       </div>
     </section>
 
