@@ -11,6 +11,26 @@ export const appelDansListe = (p) => actif(p) && !!N(p).appel_reserve
 export const appelAffiche = (p) => appelDansListe(p) && !estAcheteur(p)
 export const horsLeads = (p) => appelDansListe(p)
 export const estInstagram = (p) => (p.canal_contact ? p.canal_contact === 'instagram' : !!p.lien_instagram)
+// Messenger (05/12/2026) : un annonceur sans numéro WhatsApp est contacté sur Messenger, par sa Page Facebook (m.me/<page>).
+// Le prospecteur v179 enregistre canal_contact = 'messenger' et notes.lien_messenger ; sinon le lien est déduit de page_facebook.
+export const lienMessenger = (p) => {
+  const n = N(p); if (n.lien_messenger) return n.lien_messenger
+  const u = String((p && p.page_facebook) || ''); if (!u) return ''
+  const id = (u.match(/[?&]id=(\d+)/) || [])[1] || (u.replace(/^https?:\/\/(www\.|m\.|web\.)?facebook\.com\//i, '').split(/[/?#]/)[0] || '')
+  return id && !/^(profile\.php|pages|people|groups|watch)$/i.test(id) ? 'https://m.me/' + id : ''
+}
+const waValide = (p) => !!numeroWa(p) && !p.whatsapp_invalide
+// Canal de la conversation, partout (À contacter, Suivi, Leads, Acheteurs) : le canal choisi au premier contact,
+// sinon le même ordre qu'avant (Instagram s'il existe, puis WhatsApp), et Messenger seulement quand il n'y a ni l'un ni l'autre.
+export const canalPrincipal = (p) => {
+  const c = p.canal_contact || p.dernier_canal_clique
+  if (c === 'messenger') return lienMessenger(p) ? 'messenger' : waValide(p) ? 'whatsapp' : 'instagram'
+  if (c === 'instagram') return 'instagram'
+  if (c === 'whatsapp' || c === 'sms') return 'whatsapp'
+  return p.lien_instagram ? 'instagram' : waValide(p) || numeroWa(p) ? 'whatsapp' : lienMessenger(p) ? 'messenger' : 'whatsapp'
+}
+export const NOM_CANAL = { whatsapp: 'WhatsApp', instagram: 'Instagram', messenger: 'Messenger' }
+export const nomCanal = (p) => NOM_CANAL[canalPrincipal(p)]
 // Numéro saisi à la main (ex. « +221 77 123 45 67 », « 00221771234567 ») → chiffres avec indicatif, ou '' s'il est incomplet.
 // Sans « + » ni « 00 » devant, il faut au moins 11 chiffres (indicatif compris) : un numéro local seul est refusé, on ne devine pas le pays.
 export const numeroSaisi = (txt) => {

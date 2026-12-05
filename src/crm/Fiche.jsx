@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useCrm } from './store'
 import { N, quand } from './domain/notes'
 import { OFFRES } from './domain/offres'
-import { appelAffiche } from './domain/rules'
+import { appelAffiche, lienMessenger, canalPrincipal } from './domain/rules'
 import { estAcheteur } from './domain/acheteurs'
 import { pitchVariante } from './domain/messages'
 import { Chip, Modal } from './ui'
@@ -43,6 +43,7 @@ export default function Fiche() {
           {p.lien_wa && <a className="cx-lnk" href={p.lien_wa} target="_blank" rel="noreferrer">WhatsApp : {p.lien_wa.replace('https://wa.me/', '')}</a>}
           {n.numero_sav && <div className="cx-dim">Numéro du patron enregistré · service client (secours) : +{n.numero_sav}</div>}
           {p.lien_instagram && <a className="cx-lnk" href={p.lien_instagram} target="_blank" rel="noreferrer">Instagram</a>}
+          {lienMessenger(p) && <a className="cx-lnk" href={lienMessenger(p)} target="_blank" rel="noreferrer">Messenger{canalPrincipal(p) === 'messenger' ? ' (canal de la conversation)' : ''}</a>}
           {(n.form_nom || n.form_boutique) && <div className="cx-dim">{n.form_nom} {n.form_boutique && <a className="cx-lnk" href={n.form_boutique} target="_blank" rel="noreferrer">boutique</a>}</div>}
           {n.form_objectif && <div className="cx-dim">🎯 {n.form_objectif}{n.form_budget ? ' · 💰 ' + n.form_budget : ''}</div>}
         </div>

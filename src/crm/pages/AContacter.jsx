@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { correspond } from '../filtre'
 import { useCrm } from '../store'
 import { introMessages } from '../domain/messages'
+import { lienMessenger } from '../domain/rules'
 import { Chip, Empty, Stat, confirmDlg, toast } from '../ui'
 import { Ring } from '../charts'
 import { usePref } from '../prefs'
@@ -29,6 +30,13 @@ function Carte({ p, sel, onSel }) {
     toast(ok ? 'Texte copié : collez-le dans la conversation Instagram' : 'Copie automatique impossible : copiez le texte à la main')
     A.canal(p.id, 'instagram'); window.open(p.lien_instagram, '_blank'); setMenu('')
   }
+  // Messenger (prospecteur v179 : annonceur sans numéro WhatsApp) : texte copié + conversation m.me ouverte
+  const msgr = lienMessenger(p)
+  const ouvrirMsgr = async (m) => {
+    let ok = false; try { await navigator.clipboard.writeText(m.texte); ok = true } catch (_) {}
+    toast(ok ? 'Texte copié : collez-le dans la conversation Messenger' : 'Copie automatique impossible : copiez le texte à la main')
+    A.canal(p.id, 'messenger'); window.open(msgr, '_blank'); setMenu('')
+  }
   return (
     <div className="cx-row">
       <label className="cx-pick"><input type="checkbox" checked={sel} onChange={(e) => onSel(e.target.checked)} aria-label="Sélectionner" /></label>
@@ -39,12 +47,14 @@ function Carte({ p, sel, onSel }) {
         {menu && <div className="cx-menu">
           {menu === 'wa' && msgs.map((m) => <button key={m.label} className="cx-btn sm" onClick={() => ouvrirWa(m)}>{m.label}</button>)}
           {menu === 'ig' && msgs.map((m) => <button key={m.label} className="cx-btn sm" onClick={() => ouvrirIg(m)}>{m.label}</button>)}
-          <button className="cx-btn ghost sm red" onClick={() => { menu === 'wa' ? A.whatsappInvalide(p.id) : A.instagramInvalide(p.id); setMenu('') }}>🚫 Marquer {menu === 'wa' ? 'WhatsApp' : 'Instagram'} invalide</button>
+          {menu === 'msg' && msgs.map((m) => <button key={m.label} className="cx-btn sm" onClick={() => ouvrirMsgr(m)}>{m.label}</button>)}
+          {menu !== 'msg' && <button className="cx-btn ghost sm red" onClick={() => { menu === 'wa' ? A.whatsappInvalide(p.id) : A.instagramInvalide(p.id); setMenu('') }}>🚫 Marquer {menu === 'wa' ? 'WhatsApp' : 'Instagram'} invalide</button>}
         </div>}
       </div>
       <div className="cx-acts cx-acts3">
         <button className="cx-btn sm wa" disabled={!wa} onClick={() => setMenu(menu === 'wa' ? '' : 'wa')} title={wa ? '' : p.whatsapp_invalide ? 'WhatsApp marqué invalide' : 'Pas de numéro'}>WhatsApp ▾</button>
         <button className="cx-btn sm ig" disabled={!p.lien_instagram} onClick={() => setMenu(menu === 'ig' ? '' : 'ig')} title={p.lien_instagram ? '' : 'Pas de compte Instagram trouvé'}>Instagram ▾</button>
+        {msgr && <button className="cx-btn sm" onClick={() => setMenu(menu === 'msg' ? '' : 'msg')} title="Ouvre la conversation Messenger de sa Page et copie l'accroche">Messenger ▾</button>}
         <button className="cx-btn sm" disabled={!p.lien_wa} onClick={() => { A.canal(p.id, 'sms'); toast('Numéro marqué disponible pour SMS') }}>SMS</button>
         <button className="cx-btn ok sm" onClick={() => A.contacte(p.id)}>Contacté</button>
         <BtnNotes p={p} /><BtnCopierInfos p={p} /><BtnSupprimer p={p} />
@@ -63,6 +73,7 @@ export default function AContacter() {
     if (canal === 'ig' && !p.lien_instagram) return false
     if (canal === 'wa' && (!p.lien_wa || p.whatsapp_invalide)) return false
     if (canal === 'sms' && !p.lien_wa) return false
+    if (canal === 'msg' && !(lienMessenger(p) && (!p.lien_wa || p.whatsapp_invalide) && !p.lien_instagram)) return false
     if (canal === 'mail' && !p.email) return false
     if (anc && (p.anciennete_max_jours == null || p.anciennete_max_jours < parseInt(anc, 10))) return false
     return true
@@ -81,7 +92,7 @@ export default function AContacter() {
     <Rythme />
     <div className="cx-tools"><input className="cx-search" type="search" placeholder="Rechercher marque, produit, numéro…" value={q} onChange={(e) => { setQ(e.target.value); setMax(50) }} />
       <div className="cx-bar2">
-        {[['ig', '📷 Instagram'], ['wa', '💬 WhatsApp'], ['sms', '📩 SMS'], ['mail', '✉ Email']].map(([k, l]) => <button key={k} className={'cx-pill' + (canal === k ? ' on' : '')} onClick={() => { setCanal(canal === k ? '' : k); setMax(50) }}>{l}</button>)}
+        {[['ig', '📷 Instagram'], ['wa', '💬 WhatsApp'], ['msg', '💬 Messenger seul'], ['sms', '📩 SMS'], ['mail', '✉ Email']].map(([k, l]) => <button key={k} className={'cx-pill' + (canal === k ? ' on' : '')} onClick={() => { setCanal(canal === k ? '' : k); setMax(50) }}>{l}</button>)}
         <select className="cx-sel" value={pays} onChange={(e) => { setPays(e.target.value); setMax(50) }}><option value="">Tous les pays</option>{Object.entries(PAYS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         <select className="cx-sel" value={anc} onChange={(e) => setAnc(e.target.value)}><option value="">Toute ancienneté</option><option value="30">Winner confirmé (≥ 30 j)</option><option value="14">A passé la fatigue (≥ 14 j)</option></select>
         {(q || pays || anc || canal) && <button className="cx-btn ghost sm" onClick={() => { setQ(''); setPays(''); setAnc(''); setCanal('') }}>Réinitialiser</button>}

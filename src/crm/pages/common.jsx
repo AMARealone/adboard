@@ -4,7 +4,7 @@ import { useCrm } from '../store'
 import { OFFRES, OFFRE_KEYS } from '../domain/offres'
 import { N } from '../domain/notes'
 import { pitchVariante } from '../domain/messages'
-import { appelProgrammeTs } from '../domain/rules'
+import { appelProgrammeTs, lienMessenger, numeroSaisi } from '../domain/rules'
 
 export function Marque({ p }) { const { ouvrirFiche } = useCrm(); return <button className="cx-name" onClick={() => ouvrirFiche(p.id)}>{p.nom_marque || '—'}</button> }
 export function Meta({ p }) {
@@ -64,7 +64,7 @@ export function infosProspect(p, cfg) {
   const add = (k, v) => { if (v !== undefined && v !== null && String(v).trim() !== '') L.push(k + ' : ' + String(v).trim()) }
   add('Marque', p.nom_marque); add('Produit', p.produit); add('Pays', p.pays)
   add('Contact (formulaire)', n.form_nom); add('Email', p.email || n.form_email)
-  add('WhatsApp', p.lien_wa); add('WhatsApp service client (secours)', n.numero_sav ? '+' + n.numero_sav : ''); add('Instagram', p.lien_instagram)
+  add('WhatsApp', p.lien_wa); add('WhatsApp service client (secours)', n.numero_sav ? '+' + n.numero_sav : ''); add('Instagram', p.lien_instagram); add('Messenger', lienMessenger(p))
   L.push('')
   add('Page produit', p.page_produit || p.lien_ads); add('Bibliothèque publicitaire', p.lien_ads); add('Page Facebook', p.page_facebook); add('Image produit', p.image_produit_url)
   const a = p.ads_j10
@@ -110,8 +110,18 @@ export function BtnLienDemo({ p }) {
 }
 export function BtnsContact({ p }) {
   const num = (p.lien_wa || '').replace('https://wa.me/', '').split('?')[0].replace(/\D/g, '')
-  if (!num && !p.lien_instagram) return <span className="cx-note">Aucun contact enregistré</span>
-  return <>{num && <a className="cx-btn sm wa" href={'https://wa.me/' + num} target="_blank" rel="noreferrer">📱 WhatsApp</a>}{p.lien_instagram && <a className="cx-btn sm ig" href={p.lien_instagram} target="_blank" rel="noreferrer">📷 Instagram</a>}</>
+  const msg = lienMessenger(p)
+  if (!num && !p.lien_instagram && !msg) return <span className="cx-note">Aucun contact enregistré</span>
+  return <>{num && <a className="cx-btn sm wa" href={'https://wa.me/' + num} target="_blank" rel="noreferrer">📱 WhatsApp</a>}{msg && !num && <a className="cx-btn sm" href={msg} target="_blank" rel="noreferrer">💬 Messenger</a>}{p.lien_instagram && <a className="cx-btn sm ig" href={p.lien_instagram} target="_blank" rel="noreferrer">📷 Instagram</a>}</>
+}
+
+// Prospect contacté sur Messenger : dès qu'il donne son numéro, la conversation passe sur WhatsApp sans remettre le parcours à zéro.
+export function PasserWhatsapp({ p }) {
+  const { A } = useCrm(), [v, setV] = useState('')
+  const ok = async () => { if (await A.passerWhatsapp(p.id, v)) setV('') }
+  return <div className="cx-line"><span className="cx-note">💬 Conversation sur Messenger ·</span>
+    <input className="cx-sel" type="tel" inputMode="tel" style={{ minWidth: 210 }} placeholder="Son WhatsApp : +221 77 123 45 67" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') ok() }} aria-label="Numéro WhatsApp donné sur Messenger" />
+    <button className="cx-btn sm ok" disabled={!numeroSaisi(v)} onClick={ok} title="Les prochains messages (pitch, relances) partiront sur WhatsApp ; rien n'est remis à zéro">Passer sur WhatsApp</button></div>
 }
 
 // Case « déjà envoyé » : pour cocher à la main un message parti hors du CRM (copié, envoyé depuis le téléphone…).

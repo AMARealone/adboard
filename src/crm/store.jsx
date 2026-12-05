@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { fetchProspects, fetchConfig, mergeNotes, mergeConfig, shorten, supprimerProspect } from './api'
 import { N } from './domain/notes'
 import { toast, confirmDlg } from './ui'
-import { estInstagram, numeroWa, numeroSaisi } from './domain/rules'
+import { estInstagram, numeroWa, numeroSaisi, canalPrincipal, lienMessenger } from './domain/rules'
 
 const Ctx = createContext(null)
 export const useCrm = () => useContext(Ctx)
@@ -153,7 +153,7 @@ export function CrmProvider({ children }) {
     canal: (id, c) => mutate(id, { body: { dernier_canal_clique: c } }),
     contacte: async (id) => {
       const p = ref.current.find((x) => x.id === id); if (!p) return false
-      const canal = p.dernier_canal_clique || (p.lien_instagram ? 'instagram' : 'whatsapp')
+      const canal = p.dernier_canal_clique || canalPrincipal(p)
       const ok = await mutate(id, { body: { statut: 'en_suivi', date_contact: now(), canal_contact: canal } })
       if (ok) { try { localStorage.setItem('ig_last_send_at', String(Date.now())) } catch (_) {} toast('Marqué comme contacté') }
       return ok
@@ -169,7 +169,7 @@ export function CrmProvider({ children }) {
       if (!(await confirmDlg('Supprimer définitivement ' + (p.nom_marque || 'ce prospect') + ' de tous les contacts ?\nCette action est irréversible.', 'Supprimer définitivement'))) return false
       try { await supprimerProspect(id); setProspects((l) => l.filter((x) => x.id !== id)); toast('Contact supprimé définitivement'); return true } catch (e) { toast('Échec, rien n\'a été supprimé : ' + e.message); return false }
     },
-    contactePlus: async (ids) => { if (!ids.length || !(await confirmDlg('Déplacer ' + ids.length + ' prospect(s) vers Suivi ?', 'Déplacer vers Suivi'))) return false; for (const id of ids) { const p = ref.current.find((x) => x.id === id); if (!p) continue; await mutate(id, { body: { statut: 'en_suivi', date_contact: now(), canal_contact: p.dernier_canal_clique || (p.lien_instagram ? 'instagram' : 'whatsapp') } }) } toast(ids.length + ' prospect(s) déplacé(s) vers Suivi'); return true },
+    contactePlus: async (ids) => { if (!ids.length || !(await confirmDlg('Déplacer ' + ids.length + ' prospect(s) vers Suivi ?', 'Déplacer vers Suivi'))) return false; for (const id of ids) { const p = ref.current.find((x) => x.id === id); if (!p) continue; await mutate(id, { body: { statut: 'en_suivi', date_contact: now(), canal_contact: p.dernier_canal_clique || canalPrincipal(p) } }) } toast(ids.length + ' prospect(s) déplacé(s) vers Suivi'); return true },
     waInvalidePlus: async (ids) => { if (!ids.length || !(await confirmDlg('Marquer le WhatsApp de ' + ids.length + ' prospect(s) comme invalide ?\nLes numéros restent disponibles pour le SMS.', 'Marquer invalide'))) return false; for (const id of ids) await mutate(id, { body: { whatsapp_invalide: true } }); toast('WhatsApp retiré pour ' + ids.length + ' prospect(s)'); return true },
     note: (id, texte) => mutate(id, { notes: { note_texte: texte } }),
     reprogrammer: async (id) => {
@@ -180,9 +180,18 @@ export function CrmProvider({ children }) {
     // — Ouverture du canal : WhatsApp (nouvel onglet) ou Instagram (texte copié)
     // Sur mobile, ouvrir WhatsApp APRÈS un await (raccourcissement du lien) est bloqué par le navigateur :
     // on ouvre l'onglet tout de suite, au clic (preOuvrir), puis on y met le message (ouvrirCanal).
-    preOuvrir: (p) => (!estInstagram(p) && numeroWa(p) ? window.open('', '_blank') : null),
+    preOuvrir: (p) => (canalPrincipal(p) === 'whatsapp' && numeroWa(p) ? window.open('', '_blank') : null),
+    // Bouton intelligent (05/12/2026) : chaque bouton d'envoi (accroche, pitch, relances J+3/J+10/J+21, acheteurs) passe par ici
+    // et part sur le canal de la conversation. Messenger : texte copié + conversation m.me ouverte (Messenger n'accepte pas de texte pré-rempli).
     ouvrirCanal: async (p, msg, tab) => {
-      if (estInstagram(p)) {
+      if (canalPrincipal(p) === 'messenger') {
+        const lien = lienMessenger(p)
+        if (tab) tab.close()
+        if (!lien) { toast('Pas de Page Facebook pour ce prospect'); return false }
+        try { await navigator.clipboard.writeText(msg); toast('Texte copié : colle-le (Ctrl+V) dans la conversation Messenger') } catch (_) { toast('Copie automatique impossible : copie le texte à la main') }
+        window.open(lien, '_blank'); return true
+      }
+      if (canalPrincipal(p) === 'instagram') {
         if (!p.lien_instagram) { toast('Pas de lien Instagram pour ce prospect'); return false }
         try { await navigator.clipboard.writeText(msg); toast('Texte copié : colle-le (Ctrl+V) dans la conversation Instagram') } catch (_) { toast('Copie automatique impossible : copie le texte à la main') }
         window.open(p.lien_instagram, '_blank'); return true
@@ -191,6 +200,14 @@ export function CrmProvider({ children }) {
       const url = 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg)
       if (tab && !tab.closed) tab.location.href = url; else window.open(url, '_blank')
       return true
+    },
+    // Un prospect contacté sur Messenger (ou Instagram) donne son numéro WhatsApp : la conversation continue sur WhatsApp,
+    // SANS remettre le parcours à zéro (réponse, pitch, relances déjà faites sont gardées).
+    passerWhatsapp: async (id, texte) => {
+      const num = numeroSaisi(texte); if (!num) { toast('Numéro incomplet : indicatif compris (ex. +221 77 123 45 67)'); return false }
+      const p = ref.current.find((x) => x.id === id); if (!p) return false
+      const ok = await mutate(id, { body: { lien_wa: 'https://wa.me/' + num, whatsapp_invalide: false, canal_contact: 'whatsapp', dernier_canal_clique: 'whatsapp' }, notes: { canal_avant_whatsapp: canalPrincipal(p), whatsapp_obtenu_at: now() } })
+      if (ok) toast('La suite se fera sur WhatsApp (+' + num + ')'); return ok
     },
     shorten,
   }), [mutate])

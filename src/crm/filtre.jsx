@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { usePref } from './prefs'
 import { N } from './domain/notes'
 import { OFFRES } from './domain/offres'
+import { canalPrincipal } from './domain/rules'
 
 // ── Recherche intelligente, commune à toutes les sections qui listent des personnes ──
 // Insensible aux accents et aux majuscules ; plusieurs mots = tous doivent être présents (dans n'importe quel champ) ;
@@ -27,7 +28,7 @@ export function correspond(p, q) {
   if (/^[\d\s+().-]{5,}$/.test(s)) return b.d.includes(chiffres(s))
   return norm(s).split(/\s+/).every((m) => b.t.includes(m))
 }
-export const canalDe = (p) => ({ wa: !!p.lien_wa && !p.whatsapp_invalide, ig: !!p.lien_instagram, mail: !!p.email })
+export const canalDe = (p) => ({ wa: !!p.lien_wa && !p.whatsapp_invalide, ig: !!p.lien_instagram, msg: canalPrincipal(p) === 'messenger', mail: !!p.email })
 const offreDe = (p) => { const n = N(p); return n.closing_offre || n.ecrit_offre || '' }
 const dateDe = (p) => Date.parse(p.date_lead || p.date_contact || p.created_at || 0) || 0
 const TRIS = { defaut: 'Ordre habituel', recents: 'Plus récents', anciens: 'Plus anciens', az: 'Nom A → Z', za: 'Nom Z → A' }
@@ -52,7 +53,7 @@ export function useFiltre(base, { placeholder = 'Rechercher une marque, un produ
     <div className="cx-tools">
       <div className="cx-searchbox"><input className="cx-search" type="search" placeholder={placeholder} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Rechercher" />{q && <button className="cx-btn ghost sm" onClick={() => setQ('')} aria-label="Effacer la recherche">✕</button>}</div>
       <div className="cx-bar2">
-        {[['wa', '💬 WhatsApp'], ['ig', '📷 Instagram'], ['mail', '✉ Email']].map(([k, l]) => <button key={k} className={'cx-pill' + (canal === k ? ' on' : '')} onClick={() => setCanal(canal === k ? '' : k)}>{l}</button>)}
+        {[['wa', '💬 WhatsApp'], ['ig', '📷 Instagram'], ['msg', '💬 Messenger'], ['mail', '✉ Email']].map(([k, l]) => <button key={k} className={'cx-pill' + (canal === k ? ' on' : '')} onClick={() => setCanal(canal === k ? '' : k)}>{l}</button>)}
         {listePays.length > 1 && <select className="cx-sel" value={pays} onChange={(e) => setPays(e.target.value)} aria-label="Pays"><option value="">Tous les pays</option>{listePays.map(([x, c]) => <option key={x} value={x}>{x} ({c})</option>)}</select>}
         {listeOffres.length > 0 && <select className="cx-sel" value={offre} onChange={(e) => setOffre(e.target.value)} aria-label="Offre"><option value="">Toutes les offres</option>{listeOffres.map((k) => <option key={k} value={k}>{OFFRES[k].label}</option>)}</select>}
         {tris && <select className="cx-sel" value={tri} onChange={(e) => setTri(e.target.value)} aria-label="Trier">{Object.entries(TRIS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>}
