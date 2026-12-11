@@ -790,7 +790,13 @@ a[href*="systeme.io"]{display:none!important;opacity:0!important;pointer-events:
 .mx-section .cvr-sub{max-width:680px!important;margin:16px auto 40px!important}
 .sysv{position:relative;max-width:1100px;margin:0 auto;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#060913;border:1px solid rgba(255,255,255,.09);box-shadow:0 40px 90px rgba(0,0,0,.45),0 0 0 1px rgba(31,182,255,.06)}
 .sysv video{display:block;width:100%;height:100%;object-fit:cover;background:#060913}
-@media(max-width:760px){.mx-section .cvr-sub{margin-bottom:28px!important}.sysv{aspect-ratio:4/5;max-width:460px;border-radius:16px}}
+.sysv-son{position:absolute;right:18px;top:18px;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:8px 18px 8px 8px;border:0;border-radius:999px;cursor:pointer;font:inherit;font-size:14.5px;font-weight:800;color:#04121c;background:linear-gradient(135deg,#1FB6FF,#2EF2E8);box-shadow:0 10px 30px rgba(31,182,255,.45);transition:transform .2s}
+.sysv-son:hover{transform:translateY(-2px)}
+.sysv-son:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.sysv-son[hidden]{display:none}
+.sysv-son svg{width:30px;height:30px;padding:7px;box-sizing:border-box;border-radius:50%;background:#04121c;fill:#2EF2E8;flex:none}
+.sysv-son small{font-size:12px;font-weight:700;opacity:.65}
+@media(max-width:760px){.mx-section .cvr-sub{margin-bottom:28px!important}.sysv{aspect-ratio:4/5;max-width:460px;border-radius:16px}.sysv-son{right:10px;top:10px;font-size:13px;min-height:42px;padding:6px 14px 6px 6px}.sysv-son small{display:none}}
 </style>
 <section class="mx-section" id="pourquoi-ca-marche">
  <div class="mx-wrap">
@@ -799,8 +805,9 @@ a[href*="systeme.io"]{display:none!important;opacity:0!important;pointer-events:
   <div class="sysv">
    <video id="sysvVideo" muted loop playsinline preload="none" disablepictureinpicture
     aria-label="Le système AdStack en 4 étapes : étude de votre marché, stratégie par angles, production des vidéos et images en 48h, amélioration à partir de vos créatives gagnantes."
-    data-tall="/assets/vente/video/systeme-45.mp4?v=1" data-wide="/assets/vente/video/systeme-169.mp4?v=1"
+    data-tall="/assets/vente/video/systeme-45.mp4?v=2" data-wide="/assets/vente/video/systeme-169.mp4?v=2"
     data-poster-tall="/assets/vente/video/systeme-45.jpg?v=1" data-poster-wide="/assets/vente/video/systeme-169.jpg?v=1"></video>
+   <button type="button" class="sysv-son" id="sysvSon" aria-label="Regarder la vidéo avec le son, 32 secondes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>Regarder avec le son</span><small>32 s</small></button>
   </div>
  </div>
 </section>
@@ -815,6 +822,11 @@ a[href*="systeme.io"]{display:none!important;opacity:0!important;pointer-events:
   if(e.isIntersecting&&!v.getAttribute('src'))v.src=v.getAttribute('data-'+f);
   if(e.intersectionRatio>.35){var q=v.play();if(q&&q.catch)q.catch(function(){})}else if(!v.paused)v.pause();
  },{rootMargin:'300px 0px',threshold:[0,.35]}).observe(v);
+ // un clic : la vidéo repart du début, avec la voix et les commandes du lecteur
+ var b=document.getElementById('sysvSon');
+ if(b)b.addEventListener('click',function(){if(!v.getAttribute('src'))v.src=v.getAttribute('data-'+f);v.muted=false;v.loop=false;v.controls=true;try{v.currentTime=0}catch(e){}var q=v.play();if(q&&q.catch)q.catch(function(){});b.hidden=true;
+  try{if(window.fbq)fbq('trackCustom','VideoSystemeSon')}catch(e){}});
+ v.addEventListener('ended',function(){v.muted=true;v.loop=true;v.controls=false;if(b)b.hidden=false;var q=v.play();if(q&&q.catch)q.catch(function(){})});
 })();
 </script>
 
