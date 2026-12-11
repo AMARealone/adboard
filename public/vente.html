@@ -711,9 +711,29 @@ a[href*="systeme.io"]{display:none!important;opacity:0!important;pointer-events:
 .pf-card.is-active .pf-body{opacity:1;transform:none;transition-delay:.18s;pointer-events:auto}
 .pf-h{font-size:clamp(28px,3.4vw,40px);font-weight:900;letter-spacing:-1px;line-height:1.1;margin:0 0 14px}
 .pf-p{font-size:17px;font-weight:500;line-height:1.55;margin:0;max-width:560px}
-.pf-art{position:absolute;right:34px;top:30px;width:190px;height:190px;opacity:0;transition:opacity .4s ease .2s}
-.pf-card.is-active .pf-art{opacity:1}
-.pf-art svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+/* illustrations des trois cartes : ce que la phrase dit, en un coup d'œil */
+.pf-ill{position:absolute;right:34px;top:32px;width:min(44%,340px);padding:16px 18px 18px;border-radius:18px;background:rgba(4,12,34,.34);border:1px solid rgba(255,255,255,.14);opacity:0;transition:opacity .4s ease .2s;box-sizing:border-box;font-size:13.5px;font-weight:600;line-height:1.25}
+.pf-card.is-active .pf-ill{opacity:1}
+.pf-ill>b{display:block;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;opacity:.7;margin-bottom:12px}
+.pf-i1>span{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.1);margin-top:6px}
+.pf-i1 i{width:8px;height:8px;border-radius:50%;background:#2EF2E8;flex:none}
+.pf-i1 .late{background:none;border:1.5px dashed rgba(255,255,255,.42);color:rgba(255,255,255,.62)}
+.pf-i1 .late i{background:rgba(255,255,255,.4)}
+.pf-i1 .late em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;color:#FFC53D}
+.pf-i2 .bars{position:relative;display:flex;align-items:flex-end;gap:10px;height:128px;padding-top:22px;border-top:2px dashed rgba(255,255,255,.75)}
+.pf-i2 u{position:absolute;right:0;top:-22px;text-decoration:none;font-size:11.5px;font-weight:800;background:#fff;color:#0B5CFF;border-radius:99px;padding:3px 9px}
+.pf-i2 .bars span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:11.5px;font-weight:700;opacity:.9}
+.pf-i2 .bars i{display:block;width:100%;height:var(--h);border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#fff,rgba(255,255,255,.45))}
+.pf-i2 .bars span:nth-child(4) i{opacity:.7}.pf-i2 .bars span:nth-child(5) i{opacity:.45}
+.pf-i3{background:rgba(255,255,255,.4);border-color:rgba(4,19,31,.14)}
+.pf-i3 .flow{display:flex;align-items:center;gap:12px}
+.pf-i3 .logo{width:64px;height:64px;border-radius:18px;background:#061126;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 10px 24px rgba(4,19,31,.3)}
+.pf-i3 .logo img{width:40px;height:40px}
+.pf-i3 .flow svg{width:34px;height:14px;flex:none;fill:none;stroke:#04131F;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pf-i3 .fan{display:flex;flex:1;min-width:0}
+.pf-i3 .fan img{width:36%;aspect-ratio:4/5;object-fit:cover;border-radius:9px;border:2px solid #fff;box-shadow:0 10px 22px rgba(4,19,31,.28);margin-left:-8%}
+.pf-i3 .fan img:first-child{margin-left:0;transform:rotate(-5deg)}.pf-i3 .fan img:last-child{transform:rotate(5deg)}
+.pf-i3>em{display:inline-block;margin-top:14px;font-style:normal;font-size:12px;font-weight:800;background:#04131F;color:#2EF2E8;border-radius:99px;padding:5px 11px}
 @media(max-width:860px){
  .pf-section{padding:60px 0 64px!important}
  .pf-sub{margin-bottom:36px}
@@ -727,10 +747,14 @@ a[href*="systeme.io"]{display:none!important;opacity:0!important;pointer-events:
  .pf-card:not(.is-active) .pf-num{position:static}
  .pf-vtitle{display:none}
  .pf-body{position:static;opacity:1;transform:none;padding:0;pointer-events:auto}
- .pf-art{position:absolute;right:16px;top:14px;width:84px;height:84px;opacity:1}
+ .pf-card{display:flex;flex-direction:column}
+ .pf-body{display:contents}
+ .pf-num{order:0}.pf-h{order:1}.pf-ill{order:2}.pf-p{order:3}
+ .pf-ill{position:static;width:100%;opacity:1;margin:4px 0 18px;transition:none}
+ .pf-num{font-size:44px!important;margin:0 0 2px!important}
  .pf-p{font-size:15.5px}
 }
-@media(prefers-reduced-motion:reduce){.pf-card,.pf-body,.pf-art{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.pf-card,.pf-body,.pf-ill{transition:none!important}}
 </style>
 <section class="pf-section" id="solution">
   <div class="pf-inner">
@@ -745,21 +769,27 @@ a[href*="systeme.io"]{display:none!important;opacity:0!important;pointer-events:
     <div class="pf-cards" id="pfCards">
       <article class="pf-card pf-c1 is-active" tabindex="0" role="button" aria-expanded="true" data-i="0">
         <span class="pf-num">1</span>
-        <span class="pf-vtitle">Le Problème</span>
-        <div class="pf-art" aria-hidden="true"><svg viewBox="0 0 200 200"><path d="M30 170h140"/><rect x="45" y="120" width="26" height="50" rx="4"/><rect x="87" y="112" width="26" height="58" rx="4"/><rect x="129" y="118" width="26" height="52" rx="4"/><path d="M40 90c28-8 52-8 78-2s40 4 48-4"/><path d="M152 70l14 12-18 6"/></svg></div>
-        <div class="pf-body"><h3 class="pf-h">Le Problème</h3><p class="pf-p">Votre marque fait déjà des ventes et votre produit a une vraie demande. Vous voulez de meilleurs résultats sur vos publicités, mais entre tout ce que vous gérez au quotidien, vous n’avez pas le temps de vous en occuper vraiment.</p></div>
+        <span class="pf-vtitle">Problème</span>
+        <div class="pf-ill pf-i1" aria-hidden="true"><b>Votre journée</b>
+          <span><i></i>Commandes à confirmer</span><span><i></i>Livraisons</span><span><i></i>Clients sur WhatsApp</span><span><i></i>Stock</span>
+          <span class="late"><i></i>Vos publicités<em>plus tard…</em></span></div>
+        <div class="pf-body"><h3 class="pf-h">Le problème</h3><p class="pf-p">Votre produit se vend. Mais entre les commandes, les livraisons et les clients, vos publicités passent toujours en dernier.</p></div>
       </article>
       <article class="pf-card pf-c2" tabindex="0" role="button" aria-expanded="false" data-i="1">
         <span class="pf-num">2</span>
-        <span class="pf-vtitle">L’Urgence</span>
-        <div class="pf-art" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="106" r="66"/><path d="M100 64v44l28 18"/><path d="M82 24h36M100 24v16"/><path d="M158 52l12-12"/></svg></div>
-        <div class="pf-body"><h3 class="pf-h">L’Urgence</h3><p class="pf-p">Vous avez un objectif de ventes à atteindre. Chaque semaine sans de meilleures publicités, c’est de l’argent laissé sur la table et un objectif qui s’éloigne. Et vos concurrents, eux, n’attendent pas.</p></div>
+        <span class="pf-vtitle">Urgence</span>
+        <div class="pf-ill pf-i2" aria-hidden="true"><b>Vos ventes, sans nouvelles créatives</b>
+          <div class="bars"><u>Objectif</u><span style="--h:82%"><i></i>S1</span><span style="--h:64%"><i></i>S2</span><span style="--h:45%"><i></i>S3</span><span style="--h:28%"><i></i>S4</span></div></div>
+        <div class="pf-body"><h3 class="pf-h">L’urgence</h3><p class="pf-p">Chaque semaine sans nouvelles créatives, vos publicités fatiguent, vos ventes ralentissent et votre objectif s’éloigne. Vos concurrents, eux, n’attendent pas.</p></div>
       </article>
       <article class="pf-card pf-c3" tabindex="0" role="button" aria-expanded="false" data-i="2">
         <span class="pf-num">3</span>
-        <span class="pf-vtitle">La Solution</span>
-        <div class="pf-art" aria-hidden="true"><svg viewBox="0 0 200 200"><path d="M100 30c-30 0-52 22-52 50 0 20 10 32 20 44 6 8 8 14 8 24h48c0-10 2-16 8-24 10-12 20-24 20-44 0-28-22-50-52-50z"/><path d="M78 160h44M86 178h28"/><path d="M100 8v8M30 36l6 6M170 36l-6 6M14 90h8M178 90h8"/></svg></div>
-        <div class="pf-body"><h3 class="pf-h">La Solution</h3><p class="pf-p">AdStack s’occupe de toute la partie créative et marketing pour vous aider à atteindre vos objectifs. Vous gagnez du temps, vos publicités vendent mieux, et vous savez enfin ce qui marche.</p></div>
+        <span class="pf-vtitle">Solution</span>
+        <div class="pf-ill pf-i3" aria-hidden="true"><b>Vous gérez le reste</b>
+          <div class="flow"><span class="logo"><img src="/assets/vente/69ace14803a77_Logo_ADSTACK-removebg-preview.png" alt="" loading="lazy"></span><svg viewBox="0 0 40 16"><path d="M2 8h32M28 3l7 5-7 5"/></svg>
+          <span class="fan"><img src="/assets/vente/exemple-saelia.jpg" alt="" loading="lazy"><img src="/assets/vente/exemple-vitalina.jpg" alt="" loading="lazy"><img src="/assets/vente/exemple-veloce.jpg" alt="" loading="lazy"></span></div>
+          <em>Vidéos et images livrées en 48h</em></div>
+        <div class="pf-body"><h3 class="pf-h">La solution</h3><p class="pf-p">AdStack prend toute la partie créative et marketing. Vos publicités vendent mieux, vous savez enfin ce qui marche, et vous gardez votre temps.</p></div>
       </article>
     </div>
   </div>
@@ -857,7 +887,7 @@ a[href*="systeme.io"]{display:none!important;opacity:0!important;pointer-events:
 .abx-pill{position:absolute;z-index:4;right:7%;top:22px;transform:rotate(8deg);font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#5B8DEF,#2D6FE0);padding:10px 20px;border-radius:999px;box-shadow:0 12px 30px rgba(45,111,224,.5);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .abx-pill i{width:8px;height:8px;border-radius:50%;background:#fff;animation:abx-blink 1.4s ease-in-out infinite}
 @keyframes abx-blink{50%{opacity:.3}}
-.abx-hint{display:none}
+.abx-hint,.abx-fig{display:none}
 .abx-ben{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1000px;margin:40px auto 0}
 .abx-b{display:flex;gap:14px;align-items:flex-start;padding:20px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);text-align:left}
 .abx-b span{width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(91,141,239,.12);color:#5B8DEF}
@@ -870,7 +900,16 @@ a[href*="systeme.io"]{display:none!important;opacity:0!important;pointer-events:
  .abx-hint{display:flex;justify-content:center;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#8891A0;margin-top:2px}
  .abx-hint svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;animation:abx-swipe 1.8s ease-in-out infinite}
  @keyframes abx-swipe{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
- .abx-ben{grid-template-columns:1fr;gap:12px;margin-top:32px}
+ .abx-ben{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:8px}
+ .abx-b>div{flex:1;min-width:0}
+ /* téléphone : la grande maquette (illisible en petit) laisse la place à un visuel par bénéfice */
+ .abx-scroll,.abx-hint{display:none!important}
+ .abx-b{flex-wrap:wrap;padding:16px 16px 20px}
+ .abx-fig{display:flex;flex:0 0 100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0 0 6px;border-radius:12px;overflow:hidden;background:#0B0F1A;border:1px solid rgba(255,255,255,.08);position:relative}
+ .abx-fig img{display:block;width:100%;min-width:0}
+ .abx-f1{height:150px}.abx-f1 img{height:100%;object-fit:cover;object-position:50% 100%}
+ .abx-f3{gap:6px;padding:10px 10px 40px}.abx-f3 img{flex:1;min-width:0;width:auto;aspect-ratio:4/5;object-fit:cover;border-radius:7px}
+ .abx-f3 figcaption{position:absolute;left:12px;bottom:11px;font-size:12px;font-weight:700;color:#C3C9D6}
 }
 @media(prefers-reduced-motion:reduce){.abx-pill i,.abx-hint svg{animation:none}}
 </style>
@@ -896,9 +935,9 @@ a[href*="systeme.io"]{display:none!important;opacity:0!important;pointer-events:
   <div class="abx-hint"><svg viewBox="0 0 24 24"><path d="M5 12h14M15 8l4 4-4 4M9 8l-4 4 4 4"/></svg>Balayez pour découvrir AdBoard</div>
 
   <div class="abx-ben">
-   <div class="abx-b"><span><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></span><div><b>Plus rapide</b><p>Une demande en quelques clics, sans aller-retour de messages. Vos créatives arrivent directement dans votre espace.</p></div></div>
-   <div class="abx-b"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><div><b>Plus clair</b><p>Vous voyez où en est chaque production, à tout moment, sans relancer personne.</p></div></div>
-   <div class="abx-b"><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><div><b>Tout est conservé</b><p>Images, vidéos, ad copies et données marché, rangées par produit. Rien ne se perd.</p></div></div>
+   <div class="abx-b"><figure class="abx-fig abx-f1" aria-hidden="true"><img src="/assets/vente/adboard/carte-produit.webp" alt="" loading="lazy" draggable="false"></figure><span><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg></span><div><b>Plus rapide</b><p>Une demande en quelques clics, sans aller-retour de messages. Vos créatives arrivent directement dans votre espace.</p></div></div>
+   <div class="abx-b"><figure class="abx-fig abx-f2" aria-hidden="true"><img src="/assets/vente/adboard/carte-suivi.webp" alt="" loading="lazy" draggable="false"></figure><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span><div><b>Plus clair</b><p>Vous voyez où en est chaque production, à tout moment, sans relancer personne.</p></div></div>
+   <div class="abx-b"><figure class="abx-fig abx-f3" aria-hidden="true"><img src="/assets/vente/adboard/vit-video.jpg" alt="" loading="lazy" draggable="false"><img src="/assets/vente/exemple-vitalina.jpg" alt="" loading="lazy" draggable="false"><img src="/assets/vente/proc-step3-vitalina2.jpg" alt="" loading="lazy" draggable="false"><img src="/assets/vente/proc-step3-vitalina1.jpg" alt="" loading="lazy" draggable="false"><figcaption>Vitalina Energy · 12 créatives</figcaption></figure><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><div><b>Tout est conservé</b><p>Images, vidéos, ad copies et données marché, rangées par produit. Rien ne se perd.</p></div></div>
   </div>
  </div>
 </section>
@@ -923,6 +962,12 @@ new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting
 .proc-sub{font-size:14px;color:#5A5D65!important;line-height:1.55;margin:0 0 32px}
 .proc-scroll-outer{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -6%;padding:0 6%}
 .proc-scroll-outer::-webkit-scrollbar{display:none}
+.proc-scroll-outer{scroll-snap-type:x proximity}.proc-step{scroll-snap-align:center}
+.proc-dots{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px;font-size:12.5px;font-weight:600;color:#8891A0}
+.proc-dots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.2);transition:width .25s,background .25s}
+.proc-dots i.on{width:22px;background:linear-gradient(90deg,#1FB6FF,#2EF2E8)}
+.proc-dots span{margin-left:8px;transition:opacity .3s}.proc-dots.vu span{opacity:0}
+@media(min-width:700px){.proc-dots{display:none}}
 .proc-steps{display:flex;flex-direction:row;gap:14px;width:max-content;padding-bottom:8px;padding-right:36px;align-items:stretch}
 .proc-step{width:290px;flex-shrink:0;background:#0F1118;border:1px solid rgba(255,255,255,0.07);border-radius:18px;padding:20px 16px;display:flex;flex-direction:column;gap:14px;align-self:stretch}
 .proc-step-header{display:flex;align-items:flex-start;gap:14px}
@@ -1039,8 +1084,11 @@ new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting
         <div class="proc-wa-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1FB6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Livraison en 48h</div>
       </div>
     </div></div>
+    <div class="proc-dots" id="procDots" aria-hidden="true"><i class="on"></i><i></i><i></i><span>Glissez pour voir les 3 étapes</span></div>
   </div>
 </section>
+<script>(function(){var sc=document.querySelector('.proc-scroll-outer'),d=document.getElementById('procDots');if(!sc||!d)return;var is=d.querySelectorAll('i'),st=sc.querySelectorAll('.proc-step'),raf=0;
+sc.addEventListener('scroll',function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;var m=sc.scrollLeft+sc.clientWidth/2,k=0;st.forEach(function(e,i){if(e.offsetLeft<=m)k=i});is.forEach(function(e,i){e.classList.toggle('on',i===k)});if(k>0)d.classList.add('vu')})},{passive:true})})();</script>
 <style id="proc-ill">
 .st2-ill{aspect-ratio:auto!important;max-height:none!important;background:#0A0C11;padding:10px;display:flex;flex-direction:column;gap:8px;pointer-events:none;user-select:none;text-align:left;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
 .st2-sec{background:linear-gradient(160deg,#12151f,#0d0f16);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:10px 10px 11px}
@@ -1094,6 +1142,13 @@ new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting
 .lp-pack-name{font-size:22px;font-weight:900;letter-spacing:-0.3px;text-transform:uppercase;line-height:1.05;margin-bottom:8px;margin-top:2px;background:linear-gradient(120deg,#1FB6FF 0%,#0B5CFF 50%,#2EF2E8 100%);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:hero-grad 3s ease infinite;display:inline-block}
 .offer-card-lp.lp-best .lp-pack-name{margin-top:10px}
 .lp-pack-type{font-size:11px;color:#B8BAC0;line-height:1.4;margin-bottom:14px;min-height:28px}
+.lp-vol{display:flex;flex-wrap:wrap;gap:8px 9px;margin:14px 0 10px}
+.lp-vol span{display:flex;gap:3px;height:24px}
+.lp-vol i{display:block;border-radius:2.5px;background:rgba(255,255,255,.22)}
+.lp-vol i.v{width:9px;height:100%;background:linear-gradient(180deg,#1FB6FF,#0B5CFF)}
+.lp-vol b{display:grid;grid-template-columns:10px 10px;grid-template-rows:1fr 1fr;gap:3px}
+.lp-vol-cap{font-size:12.5px;line-height:1.45;color:#A3A6AE;margin-bottom:16px}
+.lp-vol-cap strong{color:#fff;font-weight:800}
 .lp-card-divider{height:1px;background:rgba(255,255,255,0.08);margin-bottom:16px}
 .lp-price-old{font-size:13px;font-weight:600;color:#5A5D65;text-decoration:line-through;margin-bottom:3px}
 .lp-price-main{display:flex;align-items:baseline;gap:4px;margin-bottom:6px;flex-wrap:wrap}
@@ -1434,6 +1489,13 @@ function lpRenderOffers() {
     // Tarifs fixes en dollars, sans prix barré (pas de référence USD fournie) ni conversion de
     // devise affichée — Chariow convertit dans la devise locale uniquement au moment du checkout.
     html += '<div class="lp-price-main"><span class="lp-price-amount" data-fcfa="' + cycleData.price + '">' + lpFmt(cycleData.price) + '</span><span class="lp-price-currency">FCFA<span style="font-size:11px;color:#8A8D95;font-weight:400">/mois</span></span>' + '</div>';
+    // Le volume, visible d'un coup d'œil : un bloc par lot (2 vidéos + 4 images), puis le prix ramené à la créative.
+    {
+      var nLots = o.lotsPerMonth || 4, nCrea = o.creativesPerMonth || nLots * 6, lots = '';
+      for (var li = 0; li < nLots; li++) lots += '<span><i class="v"></i><i class="v"></i><b><i></i><i></i><i></i><i></i></b></span>';
+      html += '<div class="lp-vol" aria-hidden="true">' + lots + '</div>';
+      html += '<div class="lp-vol-cap"><strong>' + nCrea + ' créatives par mois</strong>, soit <span data-fcfa="' + Math.round(cycleData.price / nCrea) + '">' + lpFmt(cycleData.price / nCrea) + ' FCFA</span> la créative</div>';
+    }
     html += '<div class="lp-card-divider"></div>';
     {
       var groupes = lpFeatureGroups(o);
