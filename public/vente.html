@@ -67,7 +67,7 @@
         {
           "@type": "Question",
           "name": "Le prix, ça vaut vraiment le coup ?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Avec PERF+, une créative vous revient à 6.250 FCFA, stratégie et textes publicitaires compris. Sur le marché, un créateur facture 50.000 à 90.000 FCFA pour une seule vidéo. Avec nous, vous payez pour un système qui tourne chaque mois : étude de marché, production, amélioration, sans recruter ni gérer personne. ONE SHOT permet de commencer sans abonnement : 6 créatives pour 50.000 FCFA, une seule fois." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Un freelance ou une agence facture pour une prestation ponctuelle. Avec nous, vous payez pour un accompagnement continu, étude de marché, production, ajustements, sans recruter, sans gérer, sans réunion. Le potentiel de croissance dépasse largement le coût de l'abonnement le plus bas." }
         },
         {
           "@type": "Question",
@@ -1142,13 +1142,6 @@ sc.addEventListener('scroll',function(){if(raf)return;raf=requestAnimationFrame(
 .lp-pack-name{font-size:22px;font-weight:900;letter-spacing:-0.3px;text-transform:uppercase;line-height:1.05;margin-bottom:8px;margin-top:2px;background:linear-gradient(120deg,#1FB6FF 0%,#0B5CFF 50%,#2EF2E8 100%);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:hero-grad 3s ease infinite;display:inline-block}
 .offer-card-lp.lp-best .lp-pack-name{margin-top:10px}
 .lp-pack-type{font-size:11px;color:#B8BAC0;line-height:1.4;margin-bottom:14px;min-height:28px}
-.lp-vol{display:flex;flex-wrap:wrap;gap:8px 9px;margin:14px 0 10px}
-.lp-vol span{display:flex;gap:3px;height:24px}
-.lp-vol i{display:block;border-radius:2.5px;background:rgba(255,255,255,.22)}
-.lp-vol i.v{width:9px;height:100%;background:linear-gradient(180deg,#1FB6FF,#0B5CFF)}
-.lp-vol b{display:grid;grid-template-columns:10px 10px;grid-template-rows:1fr 1fr;gap:3px}
-.lp-vol-cap{font-size:12.5px;line-height:1.45;color:#A3A6AE;margin-bottom:16px}
-.lp-vol-cap strong{color:#fff;font-weight:800}
 .lp-card-divider{height:1px;background:rgba(255,255,255,0.08);margin-bottom:16px}
 .lp-price-old{font-size:13px;font-weight:600;color:#5A5D65;text-decoration:line-through;margin-bottom:3px}
 .lp-price-main{display:flex;align-items:baseline;gap:4px;margin-bottom:6px;flex-wrap:wrap}
@@ -1258,7 +1251,7 @@ sc.addEventListener('scroll',function(){if(raf)return;raf=requestAnimationFrame(
 <div id="nos-offres" style="background:#0A0A0E;padding:52px 0 0;width:100vw;position:relative;left:50%;margin-left:-50vw;box-sizing:border-box">
   <div style="text-align:center;margin-bottom:24px;padding:0 4%">
     <div style="font-size:11px;color:#5A5D65;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px">Nos Offres</div>
-    <h2 style="font-size:clamp(24px,5vw,38px);font-weight:900;letter-spacing:-1px;color:#fff;margin-bottom:10px;line-height:1.15">Choisissez le <span style="background:linear-gradient(120deg,#1FB6FF,#0B5CFF,#2EF2E8);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:grad 3s ease infinite">système créatif</span> adapté à votre <span style="background:linear-gradient(120deg,#1FB6FF,#0B5CFF,#2EF2E8);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:grad 3s ease infinite">croissance</span></h2>
+    <h2 style="font-size:clamp(24px,5vw,38px);font-weight:900;letter-spacing:-1px;color:#fff;margin-bottom:10px;line-height:1.15">Choisissez Le <span style="background:linear-gradient(120deg,#1FB6FF,#0B5CFF,#2EF2E8);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:grad 3s ease infinite">Système Créatif</span> Adapté À Votre <span style="background:linear-gradient(120deg,#1FB6FF,#0B5CFF,#2EF2E8);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:grad 3s ease infinite">Croissance</span></h2>
     <p style="font-size:14px;color:#8F929A;line-height:1.55;margin:0 auto 20px;max-width:520px">Stratégie, créatives, amélioration continue : on s’occupe de tout, là où vos concurrents devinent avec des freelances et ChatGPT.</p>
 
     <div style="display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border-radius:11px;background:rgba(31,182,255,0.07);border:1px solid rgba(31,182,255,0.22);margin-bottom:8px;max-width:520px;text-align:left">
@@ -1397,19 +1390,19 @@ sc.addEventListener('scroll',function(){if(raf)return;raf=requestAnimationFrame(
 var LP_OFFERS = [
   { id:'starter', name:'PERF+', color:'#1FB6FF',
     tagline:'Automatiser la production de vos créatives, tout en améliorant vos performances publicitaires.',
-    ctaText:"S'abonner à cette offre",
+    ctaText:"S'abonner à Cette Offre",
     monthly:{ price:150000, prixImg:6250, delivery:'48h', productId:'prd_ljowq8' },
     lotsPerMonth:4, creativesPerMonth:24, videosPerMonth:8, imagesPerMonth:16,
     badge:'24 Créatives / Mois' },
   { id:'pro', name:'GROWTH', color:'#1FB6FF', best:true,
     tagline:'Accélérer la production créative et la croissance de votre marque, sans la prise de tête de gérer une équipe.',
-    ctaText:"S'abonner à cette offre",
+    ctaText:"S'abonner à Cette Offre",
     monthly:{ price:280000, prixImg:5833, delivery:'24h', productId:'prd_34w031' },
     lotsPerMonth:8, creativesPerMonth:48, videosPerMonth:16, imagesPerMonth:32,
     badge:'48 Créatives / Mois' },
   { id:'scale', name:'SCALE', color:'#1FB6FF',
     tagline:'Exploiter plusieurs marchés avec des langues et cultures différentes, sans exploser vos coûts ni augmenter la complexité.',
-    ctaText:"S'abonner à cette offre",
+    ctaText:"S'abonner à Cette Offre",
     monthly:{ price:560000, prixImg:5833, delivery:'24h', productId:'prd_9fi79y' },
     lotsPerMonth:16, creativesPerMonth:96, videosPerMonth:32, imagesPerMonth:64,
     badge:'96 Créatives / Mois' },
@@ -1489,13 +1482,6 @@ function lpRenderOffers() {
     // Tarifs fixes en dollars, sans prix barré (pas de référence USD fournie) ni conversion de
     // devise affichée — Chariow convertit dans la devise locale uniquement au moment du checkout.
     html += '<div class="lp-price-main"><span class="lp-price-amount" data-fcfa="' + cycleData.price + '">' + lpFmt(cycleData.price) + '</span><span class="lp-price-currency">FCFA<span style="font-size:11px;color:#8A8D95;font-weight:400">/mois</span></span>' + '</div>';
-    // Le volume, visible d'un coup d'œil : un bloc par lot (2 vidéos + 4 images), puis le prix ramené à la créative.
-    {
-      var nLots = o.lotsPerMonth || 4, nCrea = o.creativesPerMonth || nLots * 6, lots = '';
-      for (var li = 0; li < nLots; li++) lots += '<span><i class="v"></i><i class="v"></i><b><i></i><i></i><i></i><i></i></b></span>';
-      html += '<div class="lp-vol" aria-hidden="true">' + lots + '</div>';
-      html += '<div class="lp-vol-cap"><strong>' + nCrea + ' créatives par mois</strong>, soit <span data-fcfa="' + Math.round(cycleData.price / nCrea) + '">' + lpFmt(cycleData.price / nCrea) + ' FCFA</span> la créative</div>';
-    }
     html += '<div class="lp-card-divider"></div>';
     {
       var groupes = lpFeatureGroups(o);
@@ -1786,7 +1772,7 @@ function lpCloseCheckout() {
       <div class="faq-item"><button class="faq-question"><span class="faq-q-text">PERF+ est fait pour vous si…</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner"><p class="faq-a-text"><strong>Vous voulez automatiser la production de vos créatives, tout en améliorant vos performances publicitaires.</strong></p><ul class="faq-a-list"><li>24 créatives par mois : jusqu'à 4 lots de 2 vidéos et 4 images, livrés en 48h max.</li><li>Jusqu'à 4 produits couverts, avec stratégie, Ad Copies, Données Marché et AdBoard inclus.</li><li><span class="hl">Chaque lot suivant s'améliore</span> grâce à ce qui a marché.</li></ul><a href="javascript:void(0)" class="faq-cta" onclick="lpOpenCheckout('prd_ljowq8','PERF+',150000)">Voir PERF+ <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div></div></div>
       <div class="faq-item"><button class="faq-question"><span class="faq-q-text">GROWTH est fait pour vous si…</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner"><p class="faq-a-text"><strong>Vous voulez accélérer la production et la croissance de votre marque, sans la prise de tête de gérer une équipe.</strong></p><ul class="faq-a-list"><li>48 créatives par mois : jusqu'à 8 lots de 2 vidéos et 4 images, livrés en 24h max.</li><li>Jusqu'à 8 produits couverts, sans freelance à relancer ni brief à répéter.</li><li><span class="hl">Plus de créatives testées, plus de chances de trouver un gagnant</span>.</li></ul><a href="javascript:void(0)" class="faq-cta" onclick="lpOpenCheckout('prd_34w031','GROWTH',280000)">Voir GROWTH <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div></div></div>
       <div class="faq-item"><button class="faq-question"><span class="faq-q-text">SCALE est fait pour vous si…</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner"><p class="faq-a-text"><strong>Vous voulez exploiter plusieurs marchés avec des langues et des cultures différentes, sans exploser vos coûts ni augmenter la complexité.</strong></p><ul class="faq-a-list"><li>96 créatives par mois : jusqu'à 16 lots de 2 vidéos et 4 images, livrés en 24h max, en file prioritaire.</li><li>Jusqu'à 16 produits couverts, pour plusieurs marchés, chacun avec ses angles et ses références culturelles.</li><li><span class="hl">Votre production ne freine jamais votre croissance</span> : même cadre, même qualité, partout.</li></ul><a href="javascript:void(0)" class="faq-cta" onclick="lpOpenCheckout('prd_9fi79y','SCALE',560000)">Voir SCALE <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div></div></div>
-      <div class="faq-item"><button class="faq-question"><span class="faq-q-text">Le prix, ça vaut vraiment le coup ?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner"><p class="faq-a-text">Faites le calcul. Avec PERF+, une créative vous revient à <strong><span data-fcfa="6250">6.250 FCFA</span></strong>, stratégie et textes publicitaires compris. Sur le marché, un créateur facture <strong><span data-fcfa="50000">50.000 FCFA</span> à <span data-fcfa="90000">90.000 FCFA</span> pour une seule vidéo</strong>, et il reste à le briefer, le relancer et corriger.<br><br>Avec nous, vous payez pour <span class="hl">un système qui tourne chaque mois : étude de marché, production, amélioration</span>, sans recruter ni gérer personne. Pas prêt pour un abonnement ? ONE SHOT : 6 créatives pour <span data-fcfa="50000">50.000 FCFA</span>, une seule fois.</p><a href="#nos-offres" class="faq-cta" onclick="event.preventDefault();document.getElementById('nos-offres').scrollIntoView({behavior:'smooth'})">Voir les tarifs <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div></div></div>
+      <div class="faq-item"><button class="faq-question"><span class="faq-q-text">Le prix, ça vaut vraiment le coup ?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner"><p class="faq-a-text">Comparez au vrai coût d'une alternative : un freelance ou une agence facture pour <strong>une prestation ponctuelle</strong>. Avec nous, vous payez pour <span class="hl">un accompagnement continu — étude de marché, production, ajustements</span> — sans recruter, sans gérer, sans réunion.<br><br>Le calcul est simple : le potentiel de croissance dépasse largement le coût d'un abonnement, et ONE SHOT permet de commencer avec un petit budget, sans abonnement.</p><a href="#nos-offres" class="faq-cta" onclick="event.preventDefault();document.getElementById('nos-offres').scrollIntoView({behavior:'smooth'})">Voir les tarifs <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div></div></div>
             <div class="faq-item"><button class="faq-question"><span class="faq-q-text">Je dois faire quoi de mon côté ?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner"><p class="faq-a-text"><span class="hl-g">Vous connecter à AdBoard et importer votre produit.</span> C'est tout.<br><br>Vous vous abonnez, vous vous connectez avec Google, vous ajoutez votre produit — <strong>on s'occupe du reste.</strong> Zéro réunion. Zéro aller-retour. Zéro friction.</p></div></div></div>
       <div class="faq-item"><button class="faq-question"><span class="faq-q-text">Comment vous vous améliorez avec le temps ?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner"><p class="faq-a-text">Au fil des lots, vous marquez dans AdBoard les créatives qui performent. <span class="hl">Notre équipe s'appuie sur ces angles gagnants</span> pour composer le lot suivant, au lieu de repartir de zéro.<br><br>Résultat : votre catalogue d'angles gagnants grandit lot après lot, avec une analyse de marché mise à jour en continu.</p><a href="https://www.adstackofficial.com/adboard" class="faq-cta" target="_blank" rel="noopener">Voir AdBoard <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></div></div></div>
       <div class="faq-item"><button class="faq-question"><span class="faq-q-text">C'est un abonnement ? Je peux arrêter ?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner"><p class="faq-a-text"><span class="hl-g">Oui, un abonnement mensuel — résiliable à tout moment.</span><br><br>Sans contrat ni engagement longue durée. Vous pouvez aussi changer de formule quand vous voulez depuis AdBoard, <strong>le changement prend effet immédiatement.</strong></p></div></div></div>
