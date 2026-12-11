@@ -568,9 +568,9 @@ h2{font-size:70px;margin-top:26px}
 /* PRÉSENTATION UNIVERSELLE · 25 slides, aucune donnée client. Mêmes slides pour tout le monde. */
 var G=function(n){return '/assets/teaser/g'+n+'.jpg'};
 var OFFRES={
- "PERF+":{nom:"PERF+",prix:"250.000",n:24,prod:4,membres:2,delai:"48h",lead:"Pour améliorer vos performances publicitaires, avec un flux continu de créatives, sans gérer d’équipe.",pts:["24 créatives par mois en tout, vidéos et images","À répartir sur 1 à 4 produits","Chaque lot livré en 48h maximum","Stratégie, Ad Copies, Données Marché et AdBoard","2 membres d’équipe dans AdBoard"]},
- "GROWTH":{nom:"GROWTH",prix:"480.000",n:48,prod:8,membres:5,delai:"24h",lead:"Pour accélérer votre croissance : plus de créatives testées, plus vite, sans gérer d’équipe.",pts:["48 créatives par mois en tout, vidéos et images","À répartir sur 1 à 8 produits","Chaque lot livré en 24h maximum","Stratégie, Ad Copies, Données Marché et AdBoard","5 membres d’équipe dans AdBoard"]},
- "SCALE":{nom:"SCALE",prix:"920.000",n:96,prod:16,membres:"+10",delai:"24h",lead:"Pour vendre sur plusieurs marchés, sans exploser vos coûts.",pts:["96 créatives par mois en tout, vidéos et images","À répartir sur 1 à 16 produits, plusieurs marchés","Chaque lot livré en 24h maximum, file prioritaire","Stratégie, Ad Copies, Données Marché et AdBoard","Plus de 10 membres d’équipe dans AdBoard"]}
+ "PERF+":{nom:"PERF+",prix:"150.000",n:24,prod:4,membres:2,delai:"48h",lead:"Pour améliorer vos performances publicitaires, avec un flux continu de créatives, sans gérer d’équipe.",pts:["24 créatives par mois en tout, vidéos et images","À répartir sur 1 à 4 produits","Chaque lot livré en 48h maximum","Stratégie, Ad Copies, Données Marché et AdBoard","2 membres d’équipe dans AdBoard"]},
+ "GROWTH":{nom:"GROWTH",prix:"280.000",n:48,prod:8,membres:5,delai:"24h",lead:"Pour accélérer votre croissance : plus de créatives testées, plus vite, sans gérer d’équipe.",pts:["48 créatives par mois en tout, vidéos et images","À répartir sur 1 à 8 produits","Chaque lot livré en 24h maximum","Stratégie, Ad Copies, Données Marché et AdBoard","5 membres d’équipe dans AdBoard"]},
+ "SCALE":{nom:"SCALE",prix:"560.000",n:96,prod:16,membres:"+10",delai:"24h",lead:"Pour vendre sur plusieurs marchés, sans exploser vos coûts.",pts:["96 créatives par mois en tout, vidéos et images","À répartir sur 1 à 16 produits, plusieurs marchés","Chaque lot livré en 24h maximum, file prioritaire","Stratégie, Ad Copies, Données Marché et AdBoard","Plus de 10 membres d’équipe dans AdBoard"]}
 };
 /* 20 nov. 2026 : deux présentations. /presentation → PERF+ (si le budget ne suit pas : ONE SHOT).
    /presentation-growth (ou ?offre=growth) → GROWTH (si le budget ne suit pas : PERF+). */
@@ -1011,7 +1011,7 @@ add("",split(head('Pour finir','Tout est prêt. <span class="grad">On commence ?
  } else {
   add("",split(head('Autre façon de démarrer','Testez notre travail <span class="grad">avant de vous engager.</span>')+
    pts(['Avant la production : <b>recherche et stratégie marketing</b> sur votre produit.','<b>6 créatives stratégiques</b> : 2 vidéos et 4 images, optimisées conversion.','Vous les recevez dans <b>AdBoard, sous 48h maximum</b>.'],2)+
-   '<div class="os a pop" style="--d:5"><div class="osn">ONE SHOT</div><div class="pr">75.000<small>FCFA, une seule fois</small></div></div>',
+   '<div class="os a pop" style="--d:5"><div class="osn">ONE SHOT</div><div class="pr">50.000<small>FCFA, une seule fois</small></div></div>',
    timeline([['On peut démarrer maintenant','Je vous envoie le lien de paiement.'],['Vous vous connectez à AdBoard','Avec l’email utilisé pour le paiement.'],['Vous faites votre première demande','Notre équipe s’occupe du reste.']]))+back,{annex:'down'});
  }
 })();

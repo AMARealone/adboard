@@ -6250,7 +6250,7 @@ const taillePrix = (texte, base, limite = 9) => {
   return n <= limite ? base : Math.max(Math.round(base * 0.5), Math.round(base * limite / n * 10) / 10);
 };
 
-// MAJ pricing (19 nov. 2026 — PERF+ 250 000 / GROWTH 480 000 / SCALE 920 000 FCFA par mois ; TEST n'est plus vendue, le ONE SHOT reste hors AdBoard).
+// MAJ pricing (19 nov. 2026 — PERF+ 150 000 / GROWTH 280 000 / SCALE 560 000 FCFA par mois (grille du 11 déc. 2026) ; TEST n'est plus vendue, le ONE SHOT reste hors AdBoard).
 // Source unique : /offres.json — chargerOffresLive() (plus bas) relit ce fichier et met ces cartes à jour. Ancienne note :
 // 12 / 24 / 48 / 96 créatives par mois, un lot = 2 vidéos + 4 images). Les créatives du mois sont toutes disponibles dès le paiement,
 // le client demande lot après lot, dans la limite de 6 lots (36 créatives) par 24 h. Plus de One Shot.
@@ -6272,7 +6272,7 @@ const PLANS = [
       { icon:'box', bold:'Couverture', rest:": jusqu'à 4 produits" },
       { icon:'person', bold:'Compte Employé', rest:': Ajoutez 2 Membres à AdBoard' },
     ],
-    monthly: { price:250000, prixImg:10417, delivery:'48h', checkout:'https://shop.adstackofficial.com/prd_ljowq8/checkout' },
+    monthly: { price:150000, prixImg:6250, delivery:'48h', checkout:'https://shop.adstackofficial.com/prd_ljowq8/checkout' },
   },
   {
     id:'pro', name:'GROWTH', color:C.accent, best:true,
@@ -6287,7 +6287,7 @@ const PLANS = [
       { icon:'person', bold:'Compte Employé', rest:': Ajoutez 5 Membres à AdBoard' },
       { icon:'bolt', bold:'Délai Production', rest:': 24h' },
     ],
-    monthly: { price:480000, prixImg:10000, delivery:'24h', checkout:'https://shop.adstackofficial.com/prd_34w031/checkout' },
+    monthly: { price:280000, prixImg:5833, delivery:'24h', checkout:'https://shop.adstackofficial.com/prd_34w031/checkout' },
   },
   {
     id:'scale', name:'SCALE', color:C.white, best:false,
@@ -6302,7 +6302,7 @@ const PLANS = [
       { icon:'person', bold:'Compte Employé', rest:': Ajoutez +10 Membres à AdBoard' },
       { icon:'bolt', bold:'Délai Production', rest:': 24h + file prioritaire' },
     ],
-    monthly: { price:920000, prixImg:9583, delivery:'24h', checkout:'https://shop.adstackofficial.com/prd_9fi79y/checkout' },
+    monthly: { price:560000, prixImg:5833, delivery:'24h', checkout:'https://shop.adstackofficial.com/prd_9fi79y/checkout' },
   },
 ];
 

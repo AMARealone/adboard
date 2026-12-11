@@ -1,9 +1,9 @@
 {
-  "maj": "2026-11-19",
+  "maj": "2026-12-11",
   "note": "SOURCE UNIQUE DES OFFRES. Le serveur (emails, factures, credits des paiements, assistant Ava) et AdBoard (page Offres) relisent ce fichier. Pour changer un prix ou une offre : modifier ici, puis envoyer sur GitHub.",
   "oneshot": {
     "nom": "ONE SHOT",
-    "prix": 75000,
+    "prix": 50000,
     "creatives": 6,
     "videos": 2,
     "images": 4,
@@ -16,7 +16,7 @@
     {
       "id": "starter",
       "nom": "PERF+",
-      "prix": 250000,
+      "prix": 150000,
       "badge": "24 Créatives / Mois",
       "creatives_mois": 24,
       "lots_mois": 4,
@@ -31,7 +31,7 @@
     {
       "id": "pro",
       "nom": "GROWTH",
-      "prix": 480000,
+      "prix": 280000,
       "badge": "48 Créatives / Mois",
       "creatives_mois": 48,
       "lots_mois": 8,
@@ -45,7 +45,7 @@
     {
       "id": "scale",
       "nom": "SCALE",
-      "prix": 920000,
+      "prix": 560000,
       "badge": "96 Créatives / Mois",
       "creatives_mois": 96,
       "lots_mois": 16,

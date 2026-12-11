@@ -1,7 +1,7 @@
 /* devise-v1 (19 nov. 2026) — CONVERTISSEUR DE DEVISE AUTOMATIQUE des pages d'offre, du quiz et de la présentation.
    Même règle que la page de vente et AdBoard : devise du visiteur détectée par son pays, taux du jour depuis le FCFA,
    +3,5 % (marge de change de Chariow), arrondi commercial à la hausse (3 % au plus). Les prix restent facturés en FCFA par Chariow.
-   Usage : <b data-fcfa="250000">250.000</b><span data-suffixe="/ mois">FCFA / mois</span> puis window.adsDevise() après chaque rendu. */
+   Usage : <b data-fcfa="150000">150.000</b><span data-suffixe="/ mois">FCFA / mois</span> puis window.adsDevise() après chaque rendu. */
 (function () {
   var COEFF = 1.035, SANS_DEC = ['XOF','XAF','GNF','KMF','DJF','RWF','BIF','UGX','TZS','MGA','JPY','KRW','VND','CLP','PYG','IDR','MMK'];
   var etat = null;
