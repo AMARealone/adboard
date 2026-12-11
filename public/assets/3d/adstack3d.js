@@ -250,7 +250,7 @@
       for (var i = 0; i < N; i++) {
         var g = new T.Group(); g.position.set(XS[i], -1.1, 0); S.add(g)
         var hl = halo(COL.b3, 3.2); hl.position.z = -.1; g.add(hl)
-        var pm = new T.SpriteMaterial({ transparent: true, depthWrite: false }); image('/assets/slides/ico/p' + (i + 1) + '.webp', pm); var p = new T.Sprite(pm); p.scale.set(1.9, 1.9, 1); g.add(p)
+        var pm = new T.SpriteMaterial({ transparent: true, depthWrite: false, map: tex(256, 256, (function (k) { return function (c, w, h) { var col = ['#1d3a6b', '#3a2a5c', '#0f4a52', '#4a3320', '#24324a'][k % 5]; c.save(); c.beginPath(); c.arc(w / 2, h / 2, w / 2 - 6, 0, 6.2832); c.closePath(); c.fillStyle = col; c.fill(); c.clip(); c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(w / 2, h * .4, w * .17, 0, 6.2832); c.fill(); c.beginPath(); c.ellipse(w / 2, h * 1.02, w * .34, h * .38, 0, 0, 6.2832); c.fill(); c.restore(); c.lineWidth = 5; c.strokeStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.arc(w / 2, h / 2, w / 2 - 6, 0, 6.2832); c.stroke() } })(i)) }); var p = new T.Sprite(pm); p.scale.set(1.9, 1.9, 1); g.add(p)
         var an = new T.Mesh(new T.TorusGeometry(1.08, .035, 8, 64), new T.MeshBasicMaterial({ color: COL.b3, transparent: true, opacity: 0, blending: T.AdditiveBlending })); g.add(an)
         var coeur = etiquette('♥', '#FF6B85', .42, { fond: '#FF6B85' }); coeur.position.set(.75, .85, .1); g.add(coeur)
         gens.push({ g: g, hl: hl, pm: pm, an: an, coeur: coeur, a: 0 })
