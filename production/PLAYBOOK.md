@@ -28,6 +28,19 @@ Ces fichiers sont la loi. Quand ce document et un fichier de compétences se con
 - **Rien n'est envoyé au client par toi.** Tu déposes, le fondateur valide puis envoie depuis Factory.
 - **Jamais de clé, de mot de passe ou de jeton dans un message**, un fichier du dépôt ou une commande affichée.
 - **Ne publie rien, ne paie rien, ne crée aucun compte.** Si un outil demande un paiement ou des crédits supplémentaires, arrête-toi et préviens.
+- **Budget : 15 $ maximum par production complète** (de l'Analyste au Copywriter, les 6 créatives et tout le reste), **hors Claude**. Le gratuit d'abord, le payant seulement là où rien de gratuit ne fait aussi bien. Tiens le compte au fur et à mesure dans `production_chat.couts` (`[{poste, quantite, cout_usd}]` + `total_usd`). Avant toute dépense qui ferait passer le total au-dessus de 15 $, arrête-toi et préviens le fondateur avec le détail.
+
+  | Poste | Où | Coût visé |
+  |---|---|---|
+  | Recherche marché | sources gratuites de l'étape 4 (navigateur, web, AdKit, Supabase) | 0 $ |
+  | Contrôle qualité des images et des vidéos | tes yeux (Claude), pas Google Vision | 0 $ |
+  | Analyse du CT vidéo | `whisperx` + détection des plans par `ffmpeg` dans l'espace de travail | 0 $ |
+  | Musique, bruitages | bibliothèques libres de droits (YouTube Audio Library, Pixabay) dans le Chrome du fondateur | 0 $ |
+  | Montage, finitions, sous-titres | kit installé (`setup_kit.sh`) | 0 $ |
+  | Images (4) et références de plans | Gemini / Nano Banana avec l'abonnement du fondateur ; Flow seulement si nécessaire | ~0 à quelques $ |
+  | Clips vidéo (2 vidéos) | Flow / Veo — **le poste le plus cher** : seulement les plans que rien d'autre ne peut faire (un plan produit, un texte, un graphique se font en code) | la plus grosse part |
+  | Voix off | ElevenLabs, **une seule prise** par texte | ~1 $ |
+  | Régénérations | 3 essais maximum par livrable, et seulement après avoir corrigé le prompt | à garder sous la marge restante |
 
 ---
 
@@ -104,10 +117,21 @@ Un seul passage à la fois sur une commande : avant de commencer, écris `produc
 
 Lis `COMPETENCE_ANALYSTE.md` en entier, puis applique-le à la lettre (synthèse S0→S7, angles, Données Marché).
 
-Sources, dans cet ordre :
-- recherche web (WebSearch / WebFetch) : concurrents, prix réels du marché, avis clients, forums ;
-- **bibliothèque de pubs Meta** via le connecteur AdKit (`adkit_library`) quand il est disponible : pubs des concurrents qui tournent depuis longtemps = ce qui marche ;
-- historique : la dernière commande du même produit (`select deliverables->>'synthesis' from commandes where product->>'id'='<id>' and status='done' order by done_at desc limit 1`) et ses Top Performer. Ne repars pas de zéro si moins de 30 jours.
+Le fichier de l'Analyste exige des **données brutes** réelles, datées et sourcées (verbatims, commentaires, pubs actives) : jamais de verbatim inventé. Factory les obtenait par un « balayage » payant ; toi, tu les obtiens **gratuitement**, dans cet ordre :
+
+1. **Ce que la marque a déjà appris** (Supabase, gratuit, le plus précieux) :
+   - dernière commande du même produit : `select deliverables->>'synthesis', deliverables->'angles' from commandes where product->>'id'='<id>' and status='done' order by done_at desc limit 1` (moins de 30 jours → on repart de là, on ne refait pas tout) ;
+   - ses créatives **Top Performer** et les **résultats** saisis par le client (table `products`, champ `creatives` : `topPerformer`, résultats) : angle, CT et format qui ont gagné → on les décline, on ne les abandonne pas ;
+   - ses **avis** dans « Votre regard » (ce qu'il adore / ce qui doit évoluer) et ses **captures d'avis clients** (`perso.avis_captures`, `avis_textes`) dans la fiche produit.
+2. **Bibliothèque publicitaire Meta** — dans le Chrome du fondateur (https://www.facebook.com/ads/library/, pays du marché, « Toutes les publicités ») et via AdKit (`adkit_library`) : les pubs concurrentes **actives depuis longtemps** (date de début ancienne = elle rapporte), leurs accroches, leurs offres, leurs formats. Note pour chacune : date de début, nombre de versions, offre.
+3. **Commentaires sous ces pubs et sous les vidéos TikTok / Facebook du sujet** (Chrome) : la voix de la cible, ses objections, ses mots à elle, dans sa langue. C'est la matière des verbatims — copie le texte exact avec la source et la date.
+4. **TikTok Creative Center** (https://ads.tiktok.com/business/creativecenter/, pays du marché) : pubs les plus performantes de la catégorie, accroches et tendances du moment.
+5. **Avis sur les places de marché locales** (Jumia, Coin Afrique, Expat-Dakar… selon le pays) et **avis 1 et 2 étoiles** des produits concurrents : les vraies objections et déceptions.
+6. **Pages de vente des concurrents** (WebFetch) : leurs prix réels, offres, garanties, délais de livraison — pour calculer et battre leur offre.
+7. **Google Trends** (pays du marché) : saisonnalité réelle, pour « Quand pousser vos pubs ».
+8. Recherche web (WebSearch) pour le reste : chiffres du marché, réglementation, presse locale.
+
+Chaque élément garde son étiquette de source honnête comme l'exige le fichier ([SOURCÉ] seulement si on peut le retrouver). Si une source ne donne rien, écris-le ; n'invente pas pour combler.
 
 Résultat dans `production_chat` : `synthesis` (texte), `marche` (objet, mêmes clés que ci-dessus), `angles` (exactement `quantity/3` noms).
 
@@ -128,15 +152,17 @@ Outils : Google Flow ou Gemini (Nano Banana) dans le Chrome du fondateur (Claude
 
 Pour chaque image :
 1. Génère. Télécharge le résultat.
-2. **Contrôle qualité toi-même** (règle de Factory) : le produit est-il le vrai produit, sans déformation ? Le texte est-il juste (prix, orthographe, langue du marché) ? Le message se comprend-il en 2 secondes ? Le CT est-il respecté sans être recopié ? Ratée → corrige et régénère (3 essais au plus), puis signale si ça ne passe toujours pas.
+2. **Contrôle qualité toi-même** (règle de Factory ; tes yeux remplacent Google Vision, gratuit) : le produit est-il le vrai produit, sans déformation ? Le texte est-il juste (prix, orthographe, langue du marché) ? Le message se comprend-il en 2 secondes ? Le CT est-il respecté sans être recopié ? Ratée → corrige et régénère (3 essais au plus), puis signale si ça ne passe toujours pas.
 3. Finitions que Flow ne sait pas faire (texte exact, prix, logo, badge, mention légale) : fais-les en code, jamais en approximatif. Lance `bash production/setup_kit.sh` puis compose en HTML (vraie police, vrai logo) et rends l'image avec le Chrome local, ou avec Python/Pillow pour un simple texte. Toujours en 4:5, à 1080×1350 au moins.
 4. Dépose l'image et sa vignette (`_thumb.jpg`, 480 px de large) dans `demos/creatives/`.
 
 ## 6 bis. Vidéos (passage B)
 
-1. Images de référence de chaque plan (Flow/Nano Banana), puis clips (Flow/Veo) à partir de ces images.
-2. Voix off : connecteur ElevenLabs (`creative_generate_speech`), une seule prise, voix africaine ou ivoirienne naturelle. Vérifie les crédits avant (`account_get_usage`) ; s'il n'en reste pas assez, arrête-toi et préviens au lieu de dégrader la vidéo.
-3. Montage : lance d'abord `bash production/setup_kit.sh` (installe le kit de montage, une fois par passage), puis `source ~/.videokit_env` avant chaque rendu. Lis le `SKILL.md` d'un outil avant de t'en servir. Quel outil pour quoi :
+0. **Étudie le CT vidéo gratuitement** avant tout script : télécharge-le, transcris-le avec `whisperx` (mot à mot, horodaté), repère ses coupes avec ffmpeg (`ffmpeg -i ct.mp4 -vf "select='gt(scene,0.3)',showinfo" -f null - 2>&1 | grep pts_time`), extrais une image par plan et regarde-les. Tu obtiens le rythme, la durée de chaque plan, le texte à l'écran, la musique et la psychologie, sans payer d'analyse.
+1. Images de référence de chaque plan (Flow/Nano Banana), puis clips (Flow/Veo) à partir de ces images. **Économie :** un plan produit, un texte animé, un prix, un graphique ou un écran de fin se fabriquent en code avec le kit (gratuit) ; Veo seulement pour les plans vivants que rien d'autre ne peut faire.
+2. Musique et bruitages : bibliothèques libres de droits (YouTube Audio Library, Pixabay Music/Sound Effects) dans le Chrome du fondateur — gratuit, choisis-les d'après la musique et les bruitages du CT.
+3. Voix off : connecteur ElevenLabs (`creative_generate_speech`), une seule prise, voix africaine ou ivoirienne naturelle. Vérifie les crédits avant (`account_get_usage`) ; s'il n'en reste pas assez, arrête-toi et préviens au lieu de dégrader la vidéo.
+4. Montage : lance d'abord `bash production/setup_kit.sh` (installe le kit de montage, une fois par passage), puis `source ~/.videokit_env` avant chaque rendu. Lis le `SKILL.md` d'un outil avant de t'en servir. Quel outil pour quoi :
 
    | Besoin | Outil |
    |---|---|
@@ -148,8 +174,8 @@ Pour chaque image :
    | Produit en 3D qui tourne, plan produit propre | `threejs-*` (rendu image par image, puis ffmpeg) |
 
    Ces outils servent à **exécuter** le script du fichier COMPETENCE_CREATIVE_VIDEO, jamais à le remplacer : le CT et sa psychologie décident, l'outil fabrique.
-4. Contrôle : regarde des images fixes à chaque moment clé (texte lisible, produit juste, pas de coupure de son), écoute la voix (prononciation des noms de marque et de produit).
-5. Dépose la vidéo (`.mp4`, H.264, AAC) et sa vignette.
+5. Contrôle : regarde des images fixes à chaque moment clé (texte lisible, produit juste, pas de coupure de son), écoute la voix (prononciation des noms de marque et de produit).
+6. Dépose la vidéo (`.mp4`, H.264, AAC) et sa vignette.
 
 ## 7. Validation par le fondateur, puis dépôt dans Factory
 
