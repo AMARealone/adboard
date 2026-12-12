@@ -129,18 +129,25 @@ Outils : Google Flow ou Gemini (Nano Banana) dans le Chrome du fondateur (Claude
 Pour chaque image :
 1. Génère. Télécharge le résultat.
 2. **Contrôle qualité toi-même** (règle de Factory) : le produit est-il le vrai produit, sans déformation ? Le texte est-il juste (prix, orthographe, langue du marché) ? Le message se comprend-il en 2 secondes ? Le CT est-il respecté sans être recopié ? Ratée → corrige et régénère (3 essais au plus), puis signale si ça ne passe toujours pas.
-3. Finitions que Flow ne sait pas faire (texte exact, logo, mention légale) : fais-les en code (Python/Pillow ou HTML rendu), jamais en approximatif.
+3. Finitions que Flow ne sait pas faire (texte exact, prix, logo, badge, mention légale) : fais-les en code, jamais en approximatif. Lance `bash production/setup_kit.sh` puis compose en HTML (vraie police, vrai logo) et rends l'image avec le Chrome local, ou avec Python/Pillow pour un simple texte. Toujours en 4:5, à 1080×1350 au moins.
 4. Dépose l'image et sa vignette (`_thumb.jpg`, 480 px de large) dans `demos/creatives/`.
 
 ## 6 bis. Vidéos (passage B)
 
 1. Images de référence de chaque plan (Flow/Nano Banana), puis clips (Flow/Veo) à partir de ces images.
 2. Voix off : connecteur ElevenLabs (`creative_generate_speech`), une seule prise, voix africaine ou ivoirienne naturelle. Vérifie les crédits avant (`account_get_usage`) ; s'il n'en reste pas assez, arrête-toi et préviens au lieu de dégrader la vidéo.
-3. Montage : ffmpeg (déjà dans l'espace de travail). Pour les compétences de montage avancées (sous-titres mot à mot, titres animés, transitions), clone au besoin :
-   - `kajisho5/ffmpeg-skill` (couper, recadrer 9:16, niveau sonore −14 LUFS, sous-titres)
-   - `heygen-com/hyperframes` (titres et animations HTML rendus en vidéo)
-   - `remotion-dev/skills` (compositions Remotion ; rendre avec le Chrome local : `--browser-executable`)
-   Lis leur `SKILL.md` avant de t'en servir.
+3. Montage : lance d'abord `bash production/setup_kit.sh` (installe le kit de montage, une fois par passage), puis `source ~/.videokit_env` avant chaque rendu. Lis le `SKILL.md` d'un outil avant de t'en servir. Quel outil pour quoi :
+
+   | Besoin | Outil |
+   |---|---|
+   | Assembler les clips, couper, recadrer en 9:16, niveau sonore de la voix (−14 LUFS), export Meta | compétence `ffmpeg-skill` (scripts dans `~/.claude/skills/ffmpeg-skill/scripts/`) |
+   | Sous-titres calés mot à mot sur la voix off | `whisperx` sur la voix (horodatage de chaque mot), puis sous-titres animés avec `remotion-captions` ou `hyperframes` |
+   | Titres, bandeaux prix/offre, compte à rebours, CTA animés, écran de fin | `hyperframes` (HTML rendu en vidéo) ou `remotion-markup` ; bandeau transparent à poser sur la vidéo : `lower-thirds` |
+   | Chiffres, comparaisons, avant/après animés | `animated-infographic`, `chart-animation` |
+   | Bon rythme et bonnes courbes de mouvement | `animation-principles`, `motion-art-direction` |
+   | Produit en 3D qui tourne, plan produit propre | `threejs-*` (rendu image par image, puis ffmpeg) |
+
+   Ces outils servent à **exécuter** le script du fichier COMPETENCE_CREATIVE_VIDEO, jamais à le remplacer : le CT et sa psychologie décident, l'outil fabrique.
 4. Contrôle : regarde des images fixes à chaque moment clé (texte lisible, produit juste, pas de coupure de son), écoute la voix (prononciation des noms de marque et de produit).
 5. Dépose la vidéo (`.mp4`, H.264, AAC) et sa vignette.
 
