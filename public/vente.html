@@ -1967,9 +1967,9 @@ function asDetectHotness(text) {
 
 function asGetCheckoutForContext() {
   var allMsgs = asHistory.map(function(m){ return m.content; }).join(' ').toLowerCase();
-  var mentionsScale = /\bscale\b|16 produit|96 cr[ée]atives|920[.\s]?000/i.test(allMsgs);
-  var mentionsPro   = /\bgrowth\b|\bpro\b|8 produit|48 cr[ée]atives|480[.\s]?000/i.test(allMsgs);
-  var mentionsTest  = /one ?shot|6 cr[ée]atives|75[.\s]?000/i.test(allMsgs);
+  var mentionsScale = /\bscale\b|16 produit|96 cr[ée]atives|560[.\s\u202f]?000/i.test(allMsgs);
+  var mentionsPro   = /\bgrowth\b|\bpro\b|8 produit|48 cr[ée]atives|280[.\s\u202f]?000/i.test(allMsgs);
+  var mentionsTest  = /one ?shot|6 cr[ée]atives|50[.\s\u202f]?000/i.test(allMsgs);
   if (mentionsScale && !mentionsPro) return {url: AS_CHECKOUT.scale, name: 'SCALE'};
   if (mentionsPro && !mentionsScale) return {url: AS_CHECKOUT.standard, name: 'GROWTH'};
   if (mentionsTest && !mentionsPro && !mentionsScale && !/perf\+/i.test(allMsgs)) return {url: AS_CHECKOUT.test, name: 'ONE SHOT'};
@@ -1984,7 +1984,7 @@ function asAppendMsg(role, text, showOffre, showCheckout, showPromo) {
   if (showOffre || showCheckout || showPromo) {
     var ctaRow = document.createElement('div'); ctaRow.className = 'as-cta-row';
     if (showOffre) { var btnO = document.createElement('button'); btnO.className = 'as-cta-offre'; btnO.innerHTML = '📦 Voir les offres'; btnO.onclick = function() { asToggle(); var el = document.getElementById('nos-offres'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }; ctaRow.appendChild(btnO); }
-    if (showCheckout) { var co = asGetCheckoutForContext(); var btnC = document.createElement('a'); btnC.className = 'as-cta-checkout'; btnC.href = co.url; btnC.target = '_blank'; btnC.innerHTML = '💳 S\'abonner — ' + co.name; ctaRow.appendChild(btnC); }
+    if (showCheckout) { var co = (typeof showCheckout === 'object') ? showCheckout : asGetCheckoutForContext(); var btnC = document.createElement('a'); btnC.className = 'as-cta-checkout'; btnC.href = co.url; btnC.target = '_blank'; btnC.innerHTML = '💳 S\'abonner — ' + co.name; ctaRow.appendChild(btnC); }
     if (showPromo && !asPromoShown) { asPromoShown = true; var promoDiv = document.createElement('div'); promoDiv.style.cssText = 'background:rgba(255,215,0,0.07);border:1px solid rgba(255,215,0,0.25);border-radius:10px;padding:9px 14px;text-align:center;'; promoDiv.innerHTML = '<div style="font-size:10px;font-weight:700;color:#FFD700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Code promo</div><div style="font-size:18px;font-weight:900;color:#FFD700;letter-spacing:3px;">' + AS_CODE_PROMO + '</div><div style="font-size:11px;color:#9EA1A8;margin-top:3px;">−10% sur votre abonnement</div>'; ctaRow.appendChild(promoDiv); }
     bubble.appendChild(ctaRow);
   }
@@ -2036,12 +2036,23 @@ async function asSubmit(text) {
     var data = await res.json();
     setTimeout(function() {
       asRemoveTyping();
-      if (!res.ok) { asAppendMsg('bot', "Petit souci de connexion — regarde les offres sur la page en attendant !", true, false, false); }
+      if (!res.ok) { asAppendMsg('bot', "Petit souci de connexion. Regardez les offres sur la page en attendant !", true, false, false); }
       else {
-        var reply = data.reply;
+        var reply = data.reply || '';
         asHistory.push({ role: 'model', content: reply });
-        var showOffre    = /offre|voir les offres|juste en dessous/i.test(reply) && asHotness < 3;
-        var showCheckout = asHotness >= 3 || /s.abonner|commander|lien.*paiement|checkout/i.test(reply);
+        // ava-btn-v1 : Ava choisit son bouton avec un code [BTN:offres:…] ou [BTN:checkout:<offre>:…].
+        // Le code décide du bouton et n'est jamais affiché ; sans code, la page devine comme avant.
+        var AS_PLANS = { test: { url: AS_CHECKOUT.test, name: 'ONE SHOT' }, oneshot: { url: AS_CHECKOUT.test, name: 'ONE SHOT' }, starter: { url: AS_CHECKOUT.starter, name: 'PERF+' }, pro: { url: AS_CHECKOUT.standard, name: 'GROWTH' }, scale: { url: AS_CHECKOUT.scale, name: 'SCALE' } };
+        var btnOffre = false, btnPlan = null;
+        reply = reply.replace(/\[BTN:([a-z]+)(?::([a-z]+))?[^\]]*\]/gi, function(_, k, plan) {
+          k = k.toLowerCase();
+          if (k === 'offres') btnOffre = true;
+          else if (k === 'checkout') btnPlan = AS_PLANS[(plan || '').toLowerCase()] || asGetCheckoutForContext();
+          return '';
+        }).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+        var aDesCodes = btnOffre || !!btnPlan;
+        var showOffre    = aDesCodes ? (btnOffre && !btnPlan) : (/offre|voir les offres|juste en dessous/i.test(reply) && asHotness < 3);
+        var showCheckout = aDesCodes ? btnPlan : (asHotness >= 3 || /s.abonner|commander|lien.*paiement|checkout/i.test(reply));
         var showPromo    = /CREA1|code promo|réduction|10%/i.test(reply) && !asPromoShown;
         asAppendMsg('bot', reply, showOffre, showCheckout, showPromo);
         asSendData('message');
@@ -2049,7 +2060,7 @@ async function asSubmit(text) {
       asLoading = false; document.getElementById('as-send-btn').disabled = false;
     }, waitTime);
   } catch(e) {
-    setTimeout(function() { asRemoveTyping(); asAppendMsg('bot', "Petit souci de connexion — regarde les offres sur la page !", true, false, false); asLoading = false; document.getElementById('as-send-btn').disabled = false; }, waitTime);
+    setTimeout(function() { asRemoveTyping(); asAppendMsg('bot', "Petit souci de connexion. Regardez les offres sur la page en attendant !", true, false, false); asLoading = false; document.getElementById('as-send-btn').disabled = false; }, waitTime);
   }
 }
 
