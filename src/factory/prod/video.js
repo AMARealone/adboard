@@ -34,7 +34,7 @@ export function prechargerCTVideo() {
 }
 const horsSuspendus = (l) => (l || []).filter((c) => !c.suspendu)   // ct-suspendu-v1 : choix automatique seulement ; le choix à la main voit tout
 const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
-const titreCourt = (a) => String(a || '').split('*')[0].replace(/^\s*angle\s*\d+\s*[:—–-]?\s*/i, '').trim()
+const titreCourt = (a) => String(a || '').split(/\s*\*|\s\d{1,2}\.\s+(?=Porte|Lecture|Chemin|Noyau)|\s+\[|\s+(?=Porte vers le noyau)/)[0].replace(/^\s*angle\s*\d+\s*[:—–-]?\s*/i, '').trim()
 const balises = (c) => (Array.isArray(c.awareness) ? c.awareness : String(c.awareness || '').split(',')).map(PL.cle).filter(Boolean)
 
 // zero-redondance-video-v1 — ZÉRO REDONDANCE DES CT VIDÉO. Un CT vidéo utilisé au dernier lot de ce produit n'est JAMAIS reproposé tant qu'il en reste assez d'autres.

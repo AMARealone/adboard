@@ -14,7 +14,7 @@ import { BudgetClient, Rectifications } from './BudgetRectifs'   // budget-clien
 const esc = (s) => (s == null ? '' : String(s))
 const nivLib = (c) => (c && (PL.LIB[c.niveau] || ['Solution Aware', 'Product Aware', 'Most Aware'][c.ctIdx])) || ''
 const titreAngle = (S, a) => {
-  const t = String(S.angles[a] || '').split('*')[0].replace(/^\s*angle\s*\d+\s*[:—–-]?\s*/i, '').trim()
+  const t = String(S.angles[a] || '').split(/\s*\*|\s\d{1,2}\.\s+(?=Porte|Lecture|Chemin|Noyau)|\s+\[|\s+(?=Porte vers le noyau)/)[0].replace(/^\s*angle\s*\d+\s*[:—–-]?\s*/i, '').trim()
   return t || 'Angle ' + (a + 1)
 }
 const dur = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s' }

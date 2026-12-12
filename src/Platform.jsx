@@ -695,7 +695,26 @@ const LockedFeature = ({C, icon, titre, texte, points, owner, onUpgrade, apercu}
   </div>
 );
 
-const Sidebar = ({active, set, isDemo, setDemo, collapsed, setCollapsed, isMobile, mobileOpen, setMobileOpen, user, setUser, convertPrice=((f)=>f.toLocaleString('fr-FR')+' FCFA'), unreadCount=0, subscription=null, activeBriefsCount=0, onOpenPayment=null, onOpenLogin=null, sectionBadges={}}) => {
+// Photo Google : sans « no-referrer » Google la refuse souvent (carré vide). En cas d'échec, l'initiale.
+const AvatarGoogle = ({url, initiale, C}) => {
+  const [ko, setKo] = useState(false);
+  if (ko) return <div style={{width:32,height:32,borderRadius:8,flexShrink:0,background:'rgba(91,141,239,0.16)',border:`1px solid ${C.border}`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,color:'#9DBBFF',fontWeight:700}}>{initiale}</div>;
+  return <img src={url} alt="" referrerPolicy="no-referrer" onError={() => setKo(true)} style={{width:32,height:32,borderRadius:8,flexShrink:0,objectFit:'cover',border:`1px solid ${C.border}`}}/>;
+};
+
+// Squelette affiché le temps que le compte se charge (quelques secondes au premier affichage).
+const ChargementSection = ({C}) => (
+  <div aria-busy="true" aria-label="Chargement de votre espace" style={{display:'flex',flexDirection:'column',gap:18}}>
+    <style>{`@keyframes adbPulse{0%,100%{opacity:.45}50%{opacity:.9}} @media (prefers-reduced-motion: reduce){.adb-sq{animation:none!important}}`}</style>
+    <div className="adb-sq" style={{height:30,width:220,borderRadius:8,background:C.card,animation:'adbPulse 1.4s ease-in-out infinite'}}/>
+    <div className="adb-sq" style={{height:14,width:300,maxWidth:'80%',borderRadius:6,background:C.card,animation:'adbPulse 1.4s ease-in-out infinite'}}/>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:14,marginTop:6}}>
+      {[0,1,2].map(i => <div key={i} className="adb-sq" style={{height:260,borderRadius:12,background:C.card,border:`1px solid ${C.border}`,animation:`adbPulse 1.4s ease-in-out ${i*0.15}s infinite`}}/>)}
+    </div>
+  </div>
+);
+
+const Sidebar = ({active, set, isDemo, setDemo, collapsed, setCollapsed, isMobile, mobileOpen, setMobileOpen, user, setUser, convertPrice=((f)=>f.toLocaleString('fr-FR')+' FCFA'), unreadCount=0, subscription=null, activeBriefsCount=0, onOpenPayment=null, onOpenLogin=null, sectionBadges={}, chargement=false}) => {
   const showCollapsed = collapsed && !isMobile;
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState({}); // {groupName: true} si replié — tout ouvert par défaut
@@ -753,7 +772,7 @@ const Sidebar = ({active, set, isDemo, setDemo, collapsed, setCollapsed, isMobil
 
     <div style={{padding:showCollapsed?'12px 0':'12px 16px',borderBottom:`1px solid ${C.border}`,display:'flex',alignItems:'center',justifyContent:showCollapsed?'center':'flex-start',gap:10}}>
       {user?.user_metadata?.avatar_url
-        ? <img src={user.user_metadata.avatar_url} style={{width:32,height:32,borderRadius:8,flexShrink:0,objectFit:'cover',border:`1px solid ${C.border}`}}/>
+        ? <AvatarGoogle url={user.user_metadata.avatar_url} initiale={(user.user_metadata?.full_name||user.email||'?')[0].toUpperCase()} C={C}/>
         : <div style={{width:32,height:32,borderRadius:8,flexShrink:0,background:'rgba(255,255,255,0.06)',border:`1px solid ${C.border}`,display:'flex',alignItems:'center',justifyContent:'center'}}>
             {user
               ? <span style={{fontSize:13,color:C.sec,fontWeight:700}}>{(user.user_metadata?.full_name||user.email||'?')[0].toUpperCase()}</span>
@@ -875,7 +894,7 @@ const Sidebar = ({active, set, isDemo, setDemo, collapsed, setCollapsed, isMobil
 
     <div style={{padding:showCollapsed?'12px 0 calc(12px + env(safe-area-inset-bottom, 0px))':'12px 14px calc(12px + env(safe-area-inset-bottom, 0px))',borderTop:`1px solid ${C.border}`}}>
 
-      {!showCollapsed && !(isMobile && !mobileOpen) && !isMember() && subscription?.plan !== 'scale' && (() => {
+      {!showCollapsed && !chargement && !(isMobile && !mobileOpen) && !isMember() && subscription?.plan !== 'scale' && (() => {
         // Progression normale : Starter → Pro → Scale. Un visiteur sans abonnement actif — ou un
         // ancien compte Discovery (offre retirée de la vente) — est orienté vers Starter.
         const nextPlanId = (!subscription?.active || subscription.plan === 'discovery' || subscription.plan === 'oneshot' || subscription.plan === 'test') ? 'starter'
@@ -886,6 +905,8 @@ const Sidebar = ({active, set, isDemo, setDemo, collapsed, setCollapsed, isMobil
         const cycleData = nextPlan[nextCycle];
         return (
           <div style={{padding:'13px',borderRadius:8,background:'rgba(45,127,249,0.08)',border:'1px solid rgba(45,127,249,0.18)',marginTop:10}}>
+            {/* Un abonné voit l'offre au-dessus de la sienne : on le dit, sinon il croit que c'est son forfait. */}
+            {subscription?.active && <div style={{fontSize:10,color:C.sec,marginBottom:3}}>Votre offre : {(PLANS.find(pl=>pl.id===subscription.plan)||{}).name || subscription.plan}. Pour aller plus loin :</div>}
             <div style={{fontSize:11,color:C.accent,fontWeight:700,marginBottom:2}}>{nextPlan.name}</div>
             <div style={{fontSize:10,color:C.sec,lineHeight:1.4,marginBottom:7}}>{nextPlan.creativesPerMonth} créatives / mois · {nextPlan.produitsLabel}</div>
             <div style={{fontSize:taillePrix(convertPrice(cycleData.price),15),color:C.text,fontWeight:700,marginBottom:8}}>{convertPrice(cycleData.price)}<span style={{fontSize:10,color:C.sec,fontWeight:400}}>/mois</span></div>
@@ -896,7 +917,7 @@ const Sidebar = ({active, set, isDemo, setDemo, collapsed, setCollapsed, isMobil
               popup.location.href = cycleData.checkout;
             }}
               style={{display:'flex',alignItems:'center',justifyContent:'center',gap:6,width:'100%',padding:'8px',borderRadius:6,border:'none',background:C.accent,color:'#fff',fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>
-              {subscription?.active ? 'Changer d\'offre' : 'Commencer'} <Icon name="arrow" size={11} color="#fff"/>
+              {subscription?.active ? `Passer à ${nextPlan.name}` : 'Commencer'} <Icon name="arrow" size={11} color="#fff"/>
             </button>
           </div>
         );
@@ -1015,6 +1036,19 @@ const MARCHES_INFOS = {
 const MARCHES_ALIAS = { 'senegal':'senegal','sn':'senegal','cote divoire':'cote d ivoire','ci':'cote d ivoire','ivory coast':'cote d ivoire','cotedivoire':'cote d ivoire','burkina':'burkina faso','bf':'burkina faso','guinee conakry':'guinee','guinea':'guinee','congo brazzaville':'congo','republique du congo':'congo','congo kinshasa':'rdc','republique democratique du congo':'rdc','drc':'rdc','cameroon':'cameroun','mauritania':'mauritanie','morocco':'maroc','algeria':'algerie','tunisia':'tunisie','tanzania':'tanzanie','uganda':'ouganda','zambia':'zambie','south africa':'afrique du sud','togo':'togo','benin':'benin','mali':'mali','niger':'niger','ml':'mali','tg':'togo','bj':'benin','ng':'nigeria','gh':'ghana','ke':'kenya','cm':'cameroun','ga':'gabon','ma':'maroc','dz':'algerie','tn':'tunisie','mg':'madagascar','fr':'france','be':'belgique' };
 const _cleMarche = (s) => { const k = String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); return MARCHES_INFOS[k] ? k : (MARCHES_ALIAS[k] || k); };
 const infoMarche = (nom) => MARCHES_INFOS[_cleMarche(nom)] || null;
+// Une ville saisie avec son pays (« Abidjan, Côte d'Ivoire ») est UN seul marché, pas deux pays.
+const VILLES_PAYS = { abidjan:'cote d ivoire', bouake:'cote d ivoire', dakar:'senegal', thies:'senegal', touba:'senegal', bamako:'mali', ouagadougou:'burkina faso', cotonou:'benin', lome:'togo', conakry:'guinee', niamey:'niger', douala:'cameroun', yaounde:'cameroun', libreville:'gabon', brazzaville:'congo' };
+const fusionnerVilles = (liste) => {
+  const cles = liste.map(_cleMarche);
+  const villes = {};
+  const garde = liste.filter((m, i) => {
+    const pays = VILLES_PAYS[cles[i]];
+    const j = pays ? cles.findIndex((k, jj) => jj !== i && k === pays) : -1;
+    if (j >= 0) { villes[liste[j]] = m; return false; }
+    return true;
+  });
+  return { marches: garde, villes };
+};
 
 // devise-v1 (19 nov. 2026) — LA VRAIE DEVISE DU PRODUIT. Le prix de la marque fait foi (« 100 000 GNF » reste en GNF) ;
 // à défaut, la devise déclarée par l'analyste, puis celle du pays. Jamais « FCFA » par défaut sur un produit vendu ailleurs.
@@ -1211,10 +1245,21 @@ const DocumentsField = ({ form, setForm, C }) => {
 
 // Passage ligne Supabase -> produit AdBoard (et inversement). Les nouvelles infos (emballage, avis, garanties)
 // vivent dans UNE colonne jsonb `perso` ; logo et notes ont leur colonne. Rien d'autre à migrer.
+// Les noms d'angles arrivent parfois avec la note de l'analyste collée derrière
+// (« L'Énergie Anti-Sabordage * **Moteur dominant :** … », « Le repos nocturne retrouvé 19. Porte vers le noyau : … »).
+// On ne garde que le nom. Même règle partout, donc les correspondances créative ↔ angle restent justes.
+const nettoyerNomAngle = (s) => {
+  const t = String(s || '').split(/\s*\*|\s\d{1,2}\.\s+(?=Porte|Lecture|Chemin|Noyau)|\s+\[|\s+(?=Porte vers le noyau)/)[0]
+    .replace(/^\s*angle\s*\d+\s*[:—–-]\s*/i, '').replace(/[\s:;,.·—–-]+$/, '').trim();
+  return t || String(s || '').trim();
+};
+
 const depuisLigneProduit = (p) => {
   const perso = (p && p.perso && typeof p.perso === 'object') ? p.perso : {};
   return {
     ...p,
+    creatives: Array.isArray(p.creatives) ? p.creatives.map(c => (c && c.angle) ? { ...c, angle: nettoyerNomAngle(c.angle) } : c) : p.creatives,
+    deliveries: Array.isArray(p.deliveries) ? p.deliveries.map(d => (d && Array.isArray(d.angles)) ? { ...d, angles: d.angles.map(a => (a && a.nom) ? { ...a, nom: nettoyerNomAngle(a.nom) } : a) } : d) : p.deliveries,
     photo: p.photo_url,
     logo: p.logo_url || null,
     notes: p.notes || '',
@@ -2018,7 +2063,7 @@ const CreativesModal = ({product, credits, subscription, onOpenPayment, onConfir
   const [qty, setQty] = useState(6);
   // Marchés du produit : le client choisit pour quels marchés cette demande est produite. Par défaut, le plus gros
   // groupe de marchés compatibles (même langue, même apparence des personnages) ; les autres sont proposés à part.
-  const marchesProduit = parseMarches(product.pays);
+  const { marches: marchesProduit, villes: villesMarche } = fusionnerVilles(parseMarches(product.pays));
   const [marchesCoches, setMarchesCoches] = useState(() => analyserMarches(marchesProduit).retenus);
   const [offreOuverte, setOffreOuverte] = useState(false);
   const [offre, setOffre] = useState(product.promo || '');
@@ -2113,7 +2158,7 @@ const CreativesModal = ({product, credits, subscription, onOpenPayment, onConfir
                 return (
                   <button key={m} type="button" onClick={() => basculer(m)}
                     style={{display:'inline-flex',alignItems:'center',gap:5,padding:'6px 12px',borderRadius:20,border:`1px ${rouge?'dashed':'solid'} ${rouge?'rgba(229,80,80,0.7)':on?C.accent:C.border}`,background:on?'rgba(91,141,239,0.14)':rouge?'rgba(229,80,80,0.07)':'transparent',color:on?C.text:rouge?'#E88A8A':C.sec,fontSize:12,fontWeight:600,cursor:'pointer',fontFamily:'inherit'}}>
-                    {on && <Icon name="check" size={11} color={C.accent}/>} {m}
+                    {on && <Icon name="check" size={11} color={C.accent}/>} {villesMarche[m] ? `${villesMarche[m]} · ${m}` : m}
                   </button>
                 );
               })}
@@ -2832,7 +2877,7 @@ const ProductCard = ({p, briefs, subscription, allBriefs, creditsDataReady, user
             au clic. Largeur maintenant plafonnée avec troncature, et z-index explicite en
             dessous des boutons pour qu'ils restent TOUJOURS cliquables, même dans un cas imprévu. */}
         <div style={{position:'absolute',top:7,left:7,right:hovered?62:7,display:'flex',gap:5,zIndex:2,overflow:'hidden'}}>
-          {p.promo && <span style={{padding:'2px 8px',borderRadius:4,fontSize:10,fontWeight:700,letterSpacing:'0.4px',background:C.accentS,color:C.accent,border:'1px solid rgba(45,127,249,0.2)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:'100%'}} title={p.promo}>{p.promo}</span>}
+          {p.promo && <span style={{padding:'3px 9px',borderRadius:6,fontSize:10.5,fontWeight:700,letterSpacing:'0.2px',background:'rgba(10,12,17,0.78)',backdropFilter:'blur(6px)',color:'#9DBBFF',border:'1px solid rgba(91,141,239,0.3)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',maxWidth:'100%'}} title={p.promo}>{p.promo}</span>}
         </div>
         <div style={{position:'absolute',bottom:7,left:7}}>
           <span style={{fontSize:11,fontWeight:700,letterSpacing:'0.02em',padding:'5px 11px',borderRadius:99,backdropFilter:'blur(6px)',background: hasActiveBrief ? 'rgba(20,34,66,0.82)' : 'rgba(10,12,17,0.72)', color: hasActiveBrief ? '#9DBBFF' : '#C9CDD6', border:`1px solid ${hasActiveBrief ? 'rgba(91,141,239,0.3)' : C.border}`}}>
@@ -2964,8 +3009,9 @@ const CartePage = ({ id, numero, titre, description, optionnel, rempli, repliabl
 
 // v7.4 — Photos par « aspect » (angle / forme / état) au lieu d'une catégorie « emballage » : un pot reste un pot.
 const ASPECTS_PHOTO = [
-  ['face','Face'], ['cote','Côté'], ['dos','Dos'], ['forme','Le produit lui-même'],
-  ['prepare','Préparé / en usage'], ['en_main','En main'], ['detail','Détail'], ['kit','Kit / cadeau offert avec le produit'], ['autre','Autre'],
+  // Libellés courts : la liste fermée ne fait que 88 px de large sous chaque photo.
+  ['face','Face'], ['cote','Côté'], ['dos','Dos'], ['forme','Produit seul'],
+  ['prepare','En usage'], ['en_main','En main'], ['detail','Détail'], ['kit','Kit offert'], ['autre','Autre'],
 ];
 const guideAspects = (nom, utilite) => {
   const t = `${nom || ''} ${utilite || ''}`.toLowerCase();
@@ -3837,7 +3883,7 @@ const Produits = ({products, setProducts, user, onNeedLogin, briefs={}, setBrief
           <p style={{fontSize:13,color:C.sec,marginTop:3,marginBottom:0}}>{products.length} produit{products.length>1?'s':''} dans votre catalogue</p>
           <p style={{fontSize:11.5,color:C.muted,marginTop:6,marginBottom:0}}>Créez votre produit, puis demandez vos créatives — livrées en {delaiH()}h.</p>
         </div>
-        {can('edit_products') && (<button onClick={openNew} style={{display:'flex',alignItems:'center',gap:7,padding:'10px 18px',borderRadius:9,border:'none',background:`linear-gradient(135deg, ${C.accent}, #2D6FE0)`,color:'#fff',fontWeight:700,fontSize:12,cursor:'pointer',fontFamily:'inherit',boxShadow:'0 4px 14px rgba(45,127,249,0.3)'}}>
+        {can('edit_products') && products.length > 0 && (<button onClick={openNew} style={{display:'flex',alignItems:'center',gap:7,padding:'10px 18px',borderRadius:9,border:'none',background:`linear-gradient(135deg, ${C.accent}, #2D6FE0)`,color:'#fff',fontWeight:700,fontSize:12,cursor:'pointer',fontFamily:'inherit',boxShadow:'0 4px 14px rgba(45,127,249,0.3)'}}>
           <Icon name="plus" size={14} color="#fff"/> Ajouter un produit
         </button>)}
       </div>
@@ -4202,9 +4248,10 @@ const Galerie = ({products, setProducts, isDemo, setSection, isMobile, notify, s
   // refermant le bouton.
   const toggleSection = (nom) => {
     setSectionsOuvertes(prev => {
-      const next = new Set(prev);
-      const estOuvert = next.has(nom);
-      estOuvert ? next.delete(nom) : next.add(nom);
+      // Un seul groupe de filtres ouvert à la fois : sinon les listes s'empilent et cachent la galerie.
+      const estOuvert = prev.has(nom);
+      const next = new Set();
+      if (!estOuvert) next.add(nom);
       if (estOuvert) {
         if (nom === 'cible') setFiltreCibles(new Set());
         if (nom === 'batch') setFiltreBatches(new Set());
@@ -4321,6 +4368,19 @@ const Galerie = ({products, setProducts, isDemo, setSection, isMobile, notify, s
   const batchSet = Object.keys(batchLabelParKey)
     .sort((a,b) => batchLabelParKey[a].localeCompare(batchLabelParKey[b], undefined, {numeric:true}));
   const cibleSet = [...new Set(creativesFiltreesSauf('cible').map(c => c.cible || CIBLE_INCONNUE))];
+  // Libellé court d'une cible : prénom + métier (« Aïssatou · Professeure d'EPS en lycée public »).
+  // Deux cibles qui se ressemblent reçoivent un repère (2), (3)… ; le texte complet reste au survol.
+  const libelleCible = (() => {
+    const vus = {}, out = {};
+    cibleSet.forEach(ch => {
+      const parts = String(ch).split(',').map(x => x.trim()).filter(Boolean);
+      let court = parts.length > 1 ? `${parts[0]} · ${parts[1]}` : String(ch);
+      if (court.length > 46) court = court.slice(0, 44).trim() + '…';
+      vus[court] = (vus[court] || 0) + 1;
+      out[ch] = vus[court] > 1 ? `${court} (${vus[court]})` : court;
+    });
+    return out;
+  })();
   // Top Performer : les cibles qui ont au moins une créative marquée, pour le produit choisi.
   // Une même cible peut avoir été écrite de trois façons légèrement différentes d'un lot à l'autre : on
   // regroupe par la signature stable de la livraison du lot (cible_signature), pas par le texte affiché.
@@ -4750,7 +4810,7 @@ const Galerie = ({products, setProducts, isDemo, setSection, isMobile, notify, s
                   style={{padding:'5px 14px',borderRadius:20,border:`1px solid ${filtreCibles.has(ch)?C.accent:C.border}`,cursor:'pointer',background:filtreCibles.has(ch)?'rgba(91,141,239,0.14)':'transparent',color:filtreCibles.has(ch)?C.text:C.sec,fontSize:11,fontWeight:600,fontFamily:'inherit',transition:'all 0.15s',maxWidth:280,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:5}}
                   title={ch}>
                   {filtreCibles.has(ch) && <Icon name="check" size={10}/>}
-                  {ch}
+                  {libelleCible[ch] || ch}
                 </button>
               ))}
             </div>
@@ -5390,10 +5450,14 @@ const Copies = ({products, setSection}) => {
                     <div style={{fontSize:9,color:C.muted,fontWeight:700,textTransform:'uppercase',letterSpacing:.6,marginBottom:6}}>Cible</div>
                     <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>
                       <button onClick={()=>setCibleFilter(null)} style={{padding:'8px 16px',borderRadius:20,border:`1.5px solid ${!cibleFilter?C.accent:C.border}`,background:!cibleFilter?'rgba(91,141,239,0.12)':'transparent',color:!cibleFilter?C.text:C.sec,fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit'}}>Toutes</button>
-                      {cibleSetCopies.map(([sig, label]) => (
+                      {cibleSetCopies.map(([sig, label], iC) => (
                         <button key={sig} onClick={()=>setCibleFilter(cibleFilter===sig?null:sig)} title={label}
-                          style={{padding:'8px 16px',borderRadius:20,border:`1.5px solid ${cibleFilter===sig?C.accent:C.border}`,background:cibleFilter===sig?'rgba(91,141,239,0.12)':'transparent',color:cibleFilter===sig?C.text:C.sec,fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit',maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
-                          {(label||'').split(',')[0]}
+                          style={{padding:'8px 16px',borderRadius:20,border:`1.5px solid ${cibleFilter===sig?C.accent:C.border}`,background:cibleFilter===sig?'rgba(91,141,239,0.12)':'transparent',color:cibleFilter===sig?C.text:C.sec,fontSize:13,fontWeight:700,cursor:'pointer',fontFamily:'inherit',maxWidth:300,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
+                          {(() => { // prénom + métier ; même prénom deux fois → repère (2), (3)
+                            const court = l => { const pa = String(l||'').split(',').map(x=>x.trim()).filter(Boolean); return pa.length > 1 ? `${pa[0]} · ${pa[1]}` : (pa[0] || 'Cible'); };
+                            const c = court(label); const rang = cibleSetCopies.slice(0, iC + 1).filter(([,l]) => court(l) === c).length;
+                            return rang > 1 ? `${c} (${rang})` : c;
+                          })()}
                         </button>
                       ))}
                     </div>
@@ -5417,11 +5481,11 @@ const Copies = ({products, setSection}) => {
                     apparaissaient à plat en permanence — illisible dès que plusieurs batches
                     existent) : les angles n'apparaissent maintenant que si un batch précis est
                     sélectionné ci-dessus, jamais tous en même temps. */}
-                {batchFilterCopies ? (
+                {(batchFilterCopies || batchSetCopies.length === 1) ? (
                   <div>
                     <div style={{fontSize:9,color:C.muted,fontWeight:700,textTransform:'uppercase',letterSpacing:.6,marginBottom:6}}>Angle</div>
                     <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
-                      {allAngles.filter(a => a.semaine === batchFilterCopies).map(a => (
+                      {allAngles.filter(a => a.semaine === (batchFilterCopies || batchSetCopies[0])).map(a => (
                         <button key={a.idUnique} onClick={()=>scrollTo(a.idUnique)} title={`Angle ${a.numero} · ${a.nom}${a.cible ? ` · Cible : ${a.cible}` : ''}${a.nom===angleGagnantParCible[cibleSig(a)] ? ' · Angle Top Performer actuel' : ''}`}
                             style={{padding:'4px 10px',borderRadius:20,border:`1px solid ${a.nom===angleGagnantParCible[cibleSig(a)] ? 'rgba(234,179,8,0.5)' : C.border}`,background:a.nom===angleGagnantParCible[cibleSig(a)] ? 'rgba(234,179,8,0.1)' : 'rgba(255,255,255,0.07)',color:a.nom===angleGagnantParCible[cibleSig(a)] ? '#EAB308' : C.sec,fontSize:10,fontWeight:700,cursor:'pointer',fontFamily:'inherit',transition:'all 0.15s',animation:a.nom===angleGagnantParCible[cibleSig(a)] ? 'tpGlow 2.4s ease-in-out infinite' : 'none'}}
                             onMouseEnter={e=>{e.currentTarget.style.borderColor=C.accent;e.currentTarget.style.background=C.accentS;e.currentTarget.style.color=C.accent;}}
@@ -5430,9 +5494,9 @@ const Copies = ({products, setSection}) => {
                       ))}
                     </div>
                   </div>
-                ) : (
-                  <div style={{fontSize:11,color:C.muted,fontStyle:'italic'}}>Choisissez un lot ci-dessus pour voir ses angles</div>
-                )}
+                ) : batchSetCopies.length > 1 ? (
+                  <div style={{fontSize:11,color:C.muted}}>Touchez un lot pour aller directement à ses angles.</div>
+                ) : null}
               </div>
 
               {/* Deliveries + Angles */}
@@ -5615,7 +5679,7 @@ function buildCiblesDepuisDeliveries(deliveries, marche) {
     if (!marche?.persona?.nom) return [];
     return [{
       nom: marche.persona.nom, statut: 'actuelle',
-      batches: [{ numero: 1, date: null, angles: (marche.angles || []).map((a, i) => ({ numero: i + 1, nom: (a.nom||'').split('*')[0].trim(), justification: a.justification })) }],
+      batches: [{ numero: 1, date: null, angles: (marche.angles || []).map((a, i) => ({ numero: i + 1, nom: nettoyerNomAngle(a.nom), justification: a.justification })) }],
     }];
   }
   const groups = [];
@@ -5689,7 +5753,10 @@ const MarcheDossier = ({m, selected, isMobile, isDemo, subscription, onOpenPayme
           {hist.map((h, i) => {
             const x = 6 + i * (bw + gap);
             const maxIdx = hist.length - 1;
-            const heightFrac = 0.35 + (i / Math.max(maxIdx,1)) * 0.65; // progression visuelle croissante
+            // Hauteur proportionnelle à la vraie valeur quand on sait la lire ; sinon progression régulière.
+            const lire = (t) => parseFloat(String(valeurCourte(t) || '').replace(/\s/g,'').replace(',', '.'));
+            const vals = hist.map(hh => lire(hh.valeur_texte)); const vmax = Math.max(...vals.filter(n => n > 0));
+            const heightFrac = (vmax > 0 && vals[i] > 0) ? Math.max(0.18, vals[i] / vmax) : 0.35 + (i / Math.max(maxIdx,1)) * 0.65;
             const bh = chartH * heightFrac;
             const y = baseY - bh;
             const isCurrent = i === maxIdx - (hist[maxIdx]?.estimation ? 1 : 0);
@@ -5697,7 +5764,8 @@ const MarcheDossier = ({m, selected, isMobile, isDemo, subscription, onOpenPayme
               <g key={i}>
                 <text x={x+bw/2} y={y-6} textAnchor="middle" fontSize="10" fontWeight={isCurrent?800:700} fill={isCurrent?C.accent:C.sec} fontFamily="'DM Mono',monospace">{valeurCourte(h.valeur_texte)}</text>
                 {h.estimation ? (
-                  <rect x={x} y={y} width={bw} height={bh} rx="3" fill="none" stroke={C.borderM} strokeWidth="1.5" strokeDasharray="3,3"/>
+                  // Estimation : barre remplie mais plus douce (une barre vide se lit comme « pas de donnée »)
+                  <rect x={x} y={y} width={bw} height={bh} rx="3" fill={isCurrent ? 'rgba(91,141,239,0.55)' : 'rgba(255,255,255,0.10)'} stroke={isCurrent ? C.accent : C.borderM} strokeWidth="1" strokeDasharray="3,2"/>
                 ) : (
                   <rect x={x} y={y} width={bw} height={bh} rx="3" fill={isCurrent ? C.accent : '#262A34'}/>
                 )}
@@ -5803,7 +5871,13 @@ const MarcheDossier = ({m, selected, isMobile, isDemo, subscription, onOpenPayme
               <div key={i} style={{position:'relative',overflow:'hidden',padding:'14px 14px 13px',borderRadius:14,border:`1px solid ${C.border}`,background:`linear-gradient(160deg, ${x.c}1F, rgba(255,255,255,0.02) 60%)`}}>
                 <div style={{width:28,height:28,borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',background:`${x.c}24`,color:x.c,marginBottom:10}}><Mdv4Ic name={x.ic} size={14} color={x.c}/></div>
                 <div style={{fontSize:10,color:C.muted,fontWeight:700,letterSpacing:'0.8px',textTransform:'uppercase'}}>{x.lib}</div>
-                <div style={{fontSize:isMobile?15:17,fontWeight:800,color:C.text,marginTop:3,lineHeight:1.25,overflowWrap:'anywhere'}}>{String(x.v).slice(0, 40)}</div>
+                {(() => { // « ~200 000 personnes (estimation cible élargie) » → le chiffre en grand, la précision en petit, rien de coupé
+                  const v = String(x.v).trim(); const m = v.match(/^([^(]+?)\s*\((.+)\)\s*$/);
+                  return <>
+                    <div style={{fontSize:isMobile?15:17,fontWeight:800,color:C.text,marginTop:3,lineHeight:1.25,overflowWrap:'anywhere'}}>{m ? m[1] : v}</div>
+                    {m && <div style={{fontSize:10.5,color:C.muted,marginTop:3,lineHeight:1.35}}>{m[2]}</div>}
+                  </>;
+                })()}
               </div>
             ))}
           </div>
@@ -5874,11 +5948,20 @@ const MarcheDossier = ({m, selected, isMobile, isDemo, subscription, onOpenPayme
       {p.prix_recommande && (
         <div style={{marginBottom:24}}>
           <div style={{fontSize:16,fontWeight:800,marginBottom:14}}>Notre recommandation sur votre prix</div>
+          {Number(p.prix_recommande.prix_actuel_fcfa) > 0 && Number(p.prix_recommande.prix_actuel_fcfa) === Number(p.prix_recommande.prix_conseille_fcfa) ? (
+          // Prix déjà juste : on le dit franchement, sans barrer le prix du client.
+          <div style={{display:'flex',alignItems:'baseline',gap:12,flexWrap:'wrap',marginBottom:14}}>
+            <div style={{fontSize:isMobile?22:26,fontWeight:800,color:'#22C55E',letterSpacing:-0.3}}>{fmtFcfa(p.prix_recommande.prix_conseille_fcfa)}</div>
+            <div style={{fontSize:12.5,color:C.text,fontWeight:700}}>Votre prix est le bon : gardez-le.</div>
+            {p.prix_recommande.prix_barre_fcfa && <div style={{fontSize:11.5,color:C.muted}}>Prix barré à afficher : <span style={{textDecoration:'line-through'}}>{fmtFcfa(p.prix_recommande.prix_barre_fcfa)}</span></div>}
+          </div>
+          ) : (
           <div style={{display:'flex',alignItems:'center',gap:16,flexWrap:'wrap',marginBottom:14}}>
             <div><div style={{fontSize:10,color:C.muted,fontWeight:700,textTransform:'uppercase'}}>Prix actuel</div><div style={{fontSize:isMobile?16:20,fontWeight:700,color:C.sec,textDecoration:'line-through'}}>{fmtFcfa(p.prix_recommande.prix_actuel_fcfa)}</div></div>
             <span aria-hidden="true" style={{fontSize:18,color:C.muted}}>→</span>
             <div><div style={{fontSize:10,color:'#22C55E',fontWeight:700,textTransform:'uppercase'}}>Prix conseillé</div><div style={{fontSize:isMobile?22:26,fontWeight:800,color:'#22C55E',letterSpacing:-0.3}}>{fmtFcfa(p.prix_recommande.prix_conseille_fcfa)} {p.prix_recommande.prix_barre_fcfa && <span style={{fontSize:13,color:C.muted,textDecoration:'line-through',fontWeight:400,marginLeft:6}}>{fmtFcfa(p.prix_recommande.prix_barre_fcfa)}</span>}</div></div>
           </div>
+          )}
           {p.prix_recommande.justification && <p style={{fontSize:12.5,color:C.sec,lineHeight:1.65,maxWidth:640,marginBottom:16}}>{p.prix_recommande.justification}</p>}
           {(p.prix_recommande.offres||[]).map((o,i) => (
             <div key={i} style={{display:'flex',gap:12,padding:'12px 0',borderTop:i>0?`1px solid ${C.border}`:'none'}}>
@@ -6018,7 +6101,7 @@ const Chatbot = ({user, subscription, products=[], credits={}, allBriefs=[], bri
       ? (hour < 12 ? 'Bonne matinée' : hour < 18 ? 'Bonne après-midi' : 'Bonsoir')
       : (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');
     const welcome = language === 'fr'
-      ? `${greeting}${name ? ' ' + name : ''} ! Je suis **Ava**. Dis-moi — qu'est-ce qui t'amène aujourd'hui ?`
+      ? `${greeting}${name ? ' ' + name : ''} ! Je suis **Ava**. Qu'est-ce que je peux faire pour vous ?`
       : `${greeting}${name ? ' ' + name : ''} ! I'm **Ava**. What brings you here today?`;
     setTimeout(() => setMessages([{ role: 'model', content: welcome }]), 120);
   }, [open]);
@@ -6128,7 +6211,7 @@ const Chatbot = ({user, subscription, products=[], credits={}, allBriefs=[], bri
       {open && (
         <div style={{
           position:'fixed', bottom: isMobile?16:90, right: isMobile?8:20,
-          width: isMobile?'calc(100vw - 16px)':380, height: isMobile?'72vh':540,
+          width: isMobile?'calc(100vw - 16px)':380, height: isMobile?'72vh':'min(540px, calc(100dvh - 110px))', // jamais plus haut que l'écran : l'en-tête restait coupé sur les petits portables
           background:'#13131A', border:'1px solid rgba(31,182,255,0.22)',
           borderRadius:16, zIndex:9998,
           display:'flex', flexDirection:'column', overflow:'hidden',
@@ -6192,7 +6275,7 @@ const Chatbot = ({user, subscription, products=[], credits={}, allBriefs=[], bri
             <input ref={inputRef} className="amina-input" value={input}
               onChange={e=>setInput(e.target.value)}
               onKeyDown={e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} }}
-              placeholder={language==='fr'?"Pose-moi une question...":"Ask me anything..."}
+              placeholder={language==='fr'?"Posez votre question…":"Ask me anything..."}
               style={{flex:1,padding:'9px 12px',borderRadius:10,border:'1px solid rgba(255,255,255,0.1)',background:'rgba(255,255,255,0.10)',color:'#fff',fontSize:12,fontFamily:"'Inter',sans-serif",outline:'none',transition:'border-color .2s, box-shadow .2s'}}
             />
             <button onClick={send} disabled={!input.trim()||loading}
@@ -7794,7 +7877,7 @@ PLAN_CTX.plan = subscription?.plan || null; PLAN_CTX.active = !!subscription?.ac
 
 
       <div style={{display:'flex',flex:1,overflow:'hidden',position:'relative'}}>
-        <Sidebar active={section} set={setSection} isDemo={isDemo} setDemo={setIsDemo} collapsed={collapsed} setCollapsed={setCollapsed} isMobile={isMobile} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} convertPrice={convertPrice} user={user} setUser={setUser} unreadCount={unreadCount} subscription={subscription} activeBriefsCount={allBriefs.filter(b=>b.status==='pending'||b.status==='in_production').length} onOpenPayment={(productId)=>setPaymentProductId(productId)} onOpenLogin={()=>setShowLogin(true)} sectionBadges={sectionBadges}/>
+        <Sidebar chargement={!!user && !creditsDataReady && !isDemo} active={section} set={setSection} isDemo={isDemo} setDemo={setIsDemo} collapsed={collapsed} setCollapsed={setCollapsed} isMobile={isMobile} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} convertPrice={convertPrice} user={user} setUser={setUser} unreadCount={unreadCount} subscription={subscription} activeBriefsCount={allBriefs.filter(b=>b.status==='pending'||b.status==='in_production').length} onOpenPayment={(productId)=>setPaymentProductId(productId)} onOpenLogin={()=>setShowLogin(true)} sectionBadges={sectionBadges}/>
 
         {isMobile && mobileOpen && (
           <div onClick={() => setMobileOpen(false)} style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.55)',zIndex:400}}/>
@@ -7808,8 +7891,8 @@ PLAN_CTX.plan = subscription?.plan || null; PLAN_CTX.active = !!subscription?.ac
           style={{
           flex:1,overflow:section==='demo'?'hidden':'auto',
           padding: section==='demo' ? 0 : isMobile
-            ? 'calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px))'
-            : '28px 30px',
+            ? 'calc(16px + env(safe-area-inset-top, 0px)) 16px calc(96px + env(safe-area-inset-bottom, 0px))'
+            : '28px 30px 110px', // place en bas pour la bulle d'Ava : elle ne cache plus la fin des pages
           marginLeft:isMobile?60:0,
           overscrollBehaviorY:'contain',
           // Pas de transition PENDANT le glissement du doigt (suivi direct, 1:1) — mais une
@@ -7845,7 +7928,11 @@ PLAN_CTX.plan = subscription?.plan || null; PLAN_CTX.active = !!subscription?.ac
             </div>
           )}
           <WorkspaceBar C={C} isMobile={isMobile} user={user} getToken={async()=>{const ss=await sbAuth.refreshSession();return ss?.access_token||null;}} notify={notify}/>
-          {views[section] || views.produits}
+          {/* Tant que les données du compte ne sont pas arrivées, on ne montre ni l'aperçu verrouillé
+              ni « 0 produit » : un client abonné croirait avoir perdu son accès. */}
+          {(user && !creditsDataReady && !isDemo && ['produits','galerie','copies','marche','suivi','tarifs'].includes(section))
+            ? <ChargementSection C={C}/>
+            : (views[section] || views.produits)}
         </main>
       </div>
     </div>

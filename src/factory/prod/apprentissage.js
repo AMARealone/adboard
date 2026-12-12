@@ -6,7 +6,7 @@ import { prodv2State as S, CT_IMAGES } from './state'
 import { niveauCT } from '../ctApi'
 
 const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
-export const titreCourt = (a) => String(a || '').split('*')[0].replace(/^\s*angle\s*\d+\s*[:—–-]?\s*/i, '').trim()
+export const titreCourt = (a) => String(a || '').split(/\s*\*|\s\d{1,2}\.\s+(?=Porte|Lecture|Chemin|Noyau)|\s+\[|\s+(?=Porte vers le noyau)/)[0].replace(/^\s*angle\s*\d+\s*[:—–-]?\s*/i, '').trim()
 const memeAngle = (a, b) => {   // égalité, ou l'un contient l'autre quand le plus court est assez long pour ne pas être un hasard
   const x = norm(titreCourt(a)), y = norm(titreCourt(b)); if (!x || !y) return false
   if (x === y) return true
